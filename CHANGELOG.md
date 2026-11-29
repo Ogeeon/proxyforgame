@@ -15,11 +15,11 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+## [2026-11-29] - site entry 80
+
 ### Added
 
-- Scrap Merchant calculator: out of beta - it joins the sidebar menu, the home page's card grid
-  and the assistants page's list, where until now a visitor found every calculator but this one,
-  reached only by the link handed to its testers. <!-- site -->
+- Scrap Merchant calculator: out of beta - it joins the sidebar menu, the home page's card grid and the assistants page's list, where until now a visitor found every calculator but this one, reached only by the link handed to its testers. <!-- site -->
 
 ### Fixed
 
@@ -28,7 +28,9 @@ release section; it is the source of truth for the other eleven translations.
   same three-decimal tiers as the resource rows, so a small fleet reads as a plain number instead
   of a rounded `0.2M`.
 - Terraformer, Graviton: a target whose satellite need is beyond what a counter can reach no
-  longer freezes the tab; it is reported the same way as satellites that yield nothing. <!-- site -->
+  longer freezes the tab; it is reported the same way as satellites that yield nothing.
+
+> **RU:** В меню калькуляторов появился новый — «Скупщик лома»: он считает, сколько скупщик заплатит за флот и оборону по вашему курсу — полные затраты, полученные металл, кристалл и дейтерий, итог в МСЕ, потерянные очки и сколько транспортов понадобится, чтобы вывезти полученные ресурсы. Отдельная панель ответит, продать сейчас или дождаться события скупщика: на сколько событийный курс добавит ценности каждому типу кораблей и сколько дейтерия сожгут мирные перелёты флота до этого дня.
 
 ## [2026-11-27] - site entry 79
 
