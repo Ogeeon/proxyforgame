@@ -22,15 +22,15 @@ class ScrapRenderer {
   }
 
   /**
-   * Metal, crystal and deuterium one for one, in millions with one decimal
-   * (rounded down, as the shortened numbers are).
+   * A total in MSU: the three resources weighted one for one, 1.5 and three.
+   * Written like every other number on the page - whole when the "full
+   * numbers" box is ticked, shortened with the locale's tier letters when not.
    *
    * @param {number} sum
    * @returns {string}
    */
   static formatMsu(sum) {
-    const millions = Math.floor(sum / 100000) / 10;
-    return localizeFloat(millions.toFixed(1)) + String(getOptionValue('unitSuffix', 'KMGT')).charAt(1);
+    return ScrapRenderer.formatNumber(sum);
   }
 
   /** @param {ScrapResult} r */

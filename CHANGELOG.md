@@ -17,6 +17,10 @@ release section; it is the source of truth for the other eleven translations.
 
 ### Fixed
 
+- Scrap Merchant: the two MSU rows follow the "full numbers" box like every other figure - they
+  used to stay in millions with one decimal however the box was set; shortened, they now take the
+  same three-decimal tiers as the resource rows, so a small fleet reads as a plain number instead
+  of a rounded `0.2M`.
 - Terraformer, Graviton: a target whose satellite need is beyond what a counter can reach no
   longer freezes the tab; it is reported the same way as satellites that yield nothing. <!-- site -->
 

@@ -163,8 +163,8 @@ test.describe('Scrap Merchant - the page', () => {
         await expect(page.locator('#unit-503')).toHaveValue('0');
         await expect(page.locator('#total-cost-metal')).toHaveText('164.262M');
         await expect(page.locator('#total-payback-metal')).toHaveText('57.491M');
-        await expect(page.locator('#total-cost-msu')).toHaveText('278.5M');
-        await expect(page.locator('#total-payback-msu')).toHaveText('97.4M');
+        await expect(page.locator('#total-cost-msu')).toHaveText('278.54M');
+        await expect(page.locator('#total-payback-msu')).toHaveText('97.489M');
         await expect(page.locator('#points-lost')).toHaveText('278,540');
         // The export's player: hyperspace 9, a Discoverer, no cargo bonuses -
         // 7250 and 36250 a ship.
@@ -183,6 +183,9 @@ test.describe('Scrap Merchant - the page', () => {
         await expect(page.locator('#defense-payback-deuterium')).toHaveText('4,970,000');
         await expect(page.locator('#total-payback-crystal')).toHaveText('34,660,500');
         await expect(page.locator('#unit-406-deuterium')).toHaveText('4,200,000');
+        // The MSU rows follow the box too: they used to stay shortened.
+        await expect(page.locator('#total-cost-msu')).toHaveText('278,540,000');
+        await expect(page.locator('#total-payback-msu')).toHaveText('97,489,000');
     });
 
     test('a count typed by hand survives the import', async ({ page }) => {
