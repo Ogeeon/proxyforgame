@@ -15,6 +15,12 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+### Added
+
+- Scrap Merchant calculator: out of beta - it joins the sidebar menu, the home page's card grid
+  and the assistants page's list, where until now a visitor found every calculator but this one,
+  reached only by the link handed to its testers. <!-- site -->
+
 ### Fixed
 
 - Scrap Merchant: the two MSU rows follow the "full numbers" box like every other figure - they
