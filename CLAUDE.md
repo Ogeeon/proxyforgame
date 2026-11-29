@@ -157,6 +157,15 @@ re-applying an entry is a no-op (`deploy/README.md`, *The in-app changelog*).
 ### Code Comments
 Write all comments in code files in English only.
 
+### Feedback Mailbox
+
+`make mail` reads the mailbox the contact forms deliver to — read-only by construction.
+`make mail-move` (`scripts/mail-move.js`) is the only tool that changes that mailbox: it
+moves messages between Gmail labels. **Never run it without the user's explicit approval of
+that exact move** (the UIDs, the source label and the destination label) — a general "sort
+the mail" request is not an approval. Show the dry-run plan first and add `--apply` only
+after the user said yes to it.
+
 ## Localization
 
 Any new user-visible string (labels, tooltips, warnings, modal text) must be added to **all 13

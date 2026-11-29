@@ -348,6 +348,12 @@ docs: ## Regenerate docs/calculators
 mail: ## Read the feedback mailbox, e.g. make mail args="--site --body"
 	node scripts/read-mail.js $(args)
 
+# Changes the mailbox: moves messages between Gmail labels, dry-run without
+# --apply. An agent must never run this without the user's explicit approval
+# of the exact move (CLAUDE.md).
+mail-move: ## Move mail between Gmail labels, e.g. make mail-move args="--list"
+	node scripts/mail-move.js $(args)
+
 # Measures the live site through the PageSpeed Insights API: median of several
 # Lighthouse runs per page plus the origin's CrUX field data. Needs PSI_API_KEY
 # in .env; `make pagespeed args=--help` lists the options.

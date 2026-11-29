@@ -15,6 +15,16 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+### Added
+
+- Build: `make mail-move` moves messages of the feedback mailbox between Gmail labels - the
+  mutating counterpart of the read-only `make mail`, and the only tool that changes the mailbox.
+  Dry-run by default: it prints the exact plan (UIDs, dates, senders, subjects, source and
+  destination label) and changes nothing until `--apply`, which an agent may run only on the
+  user's explicit approval of that move (CLAUDE.md). Gmail's system folders are refused as
+  source and destination, label names are accepted in any language, a missing destination label
+  is created, and the IMAP client both mail tools share moved to `scripts/imap-lib.js`.
+
 ### Fixed
 
 - Graviton, terraformer: the satellites offered are now the fewest whose energy, rounded down as the

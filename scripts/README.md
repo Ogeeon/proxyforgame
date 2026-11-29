@@ -531,6 +531,37 @@ Also `make mail args="--site --body"`.
   proxies HTTPS), the host is resolved over DNS-over-HTTPS instead; the certificate is still
   verified against `imap.gmail.com`. `IMAP_ADDR` overrides the address outright.
 
+### mail-move.js
+
+Moves messages between Gmail labels (folders) of the feedback mailbox — the mutating
+counterpart of `read-mail.js`, sharing its IMAP client and MIME decoding through
+`imap-lib.js`. In Gmail a folder is a label, so a move COPYs the messages onto the
+destination label and removes them from the source; the messages stay in the account.
+
+> **Changing the mailbox needs the user's explicit approval of the exact move** — the UIDs,
+> the source label and the destination label — before an agent may run it. See CLAUDE.md.
+
+**Usage:**
+```bash
+node scripts/mail-move.js --list                                   # labels, decoded and wire names
+node scripts/mail-move.js --uids 33,38 --mailbox Reports --to Done           # dry run: the plan
+node scripts/mail-move.js --uids 33,38 --mailbox Reports --to Done --apply   # the move itself
+```
+
+Also `make mail-move args="--list"`.
+
+**Requirements:** the same `IMAP_USER` / `IMAP_PASS` in `.env` as `read-mail.js`.
+
+**Notes:**
+- Dry-run by default: without `--apply` it opens the source mailbox read-only, prints the
+  header of every message the UIDs select and changes nothing. A UID that is not in the
+  source mailbox fails the run before anything is touched.
+- The Gmail system folders (`[Gmail]/...` — All Mail, Trash, Spam…) are refused as both
+  source and destination: an expunge there destroys the message instead of relabelling it.
+- The destination label is created when it does not exist.
+- Mailbox names are given as Gmail displays them, in any language (`--mailbox Багрепорты`);
+  they are encoded into IMAP's modified UTF-7 internally. `--list` prints both forms.
+
 ### pagespeed.js
 
 Measures the live site with the PageSpeed Insights API - Lighthouse run on Google's servers, as
