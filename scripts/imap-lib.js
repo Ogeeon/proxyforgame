@@ -298,14 +298,20 @@ function utf7Encode(name) {
     if (run.length === 0) return;
     const bytes = Buffer.alloc(run.length * 2);
     run.forEach((code, i) => bytes.writeUInt16BE(code, i * 2));
-    out += `&${bytes.toString('base64').replaceAll('/', ',').replace(/=+$/, '')}-`;
+    // Base64 padding only ever sits at the end, so dropping every '=' is the
+    // anchored strip without the backtracking regex.
+    out += `&${bytes.toString('base64').replaceAll('/', ',').replaceAll('=', '')}-`;
     run = [];
   };
   for (let i = 0; i < name.length; i += 1) {
-    const code = name.charCodeAt(i);
+    const code = name.codePointAt(i) ?? 0;
     if (code >= 0x20 && code <= 0x7e) {
       flush();
-      out += code === 0x26 ? '&-' : name.charAt(i);
+      out += code === 0x26 ? '&-' : String.fromCodePoint(code);
+    } else if (code > 0xffff) {
+      // A code point past the BMP travels as its UTF-16 surrogate pair.
+      run.push(0xd800 + ((code - 0x10000) >> 10), 0xdc00 + ((code - 0x10000) & 0x3ff));
+      i += 1;
     } else {
       run.push(code);
     }
@@ -326,7 +332,7 @@ function utf7Decode(name) {
     const bytes = Buffer.from(String(b64).replaceAll(',', '/'), 'base64');
     let out = '';
     for (let i = 0; i + 1 < bytes.length; i += 2) {
-      out += String.fromCharCode((bytes[i] << 8) | bytes[i + 1]);
+      out += String.fromCodePoint((bytes[i] << 8) | bytes[i + 1]);
     }
     return out;
   });

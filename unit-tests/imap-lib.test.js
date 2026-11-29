@@ -20,6 +20,8 @@ describe('imap-lib: modified UTF-7 mailbox names', () => {
         ['Корректировки', '&BBoEPgRABEAENQQ6BEIEOARABD4EMgQ6BDg-'],
         ['Локализ. правки', '&BBsEPgQ6BDAEOwQ4BDc-. &BD8EQAQwBDIEOgQ4-'],
         ['[Gmail]/Вся почта', '[Gmail]/&BBIEQQRP- &BD8EPgRHBEIEMA-'],
+        // A code point past the BMP travels as its UTF-16 surrogate pair.
+        ['почта 😀', '&BD8EPgRHBEIEMA- &2D3eAA-'],
     ];
 
     for (const [label, wire] of VECTORS) {

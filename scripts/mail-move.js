@@ -133,6 +133,88 @@ function refuseSystemFolder(what, name) {
   }
 }
 
+/**
+ * Prints every mailbox with both of its names.
+ * @param {ImapClient} client
+ */
+async function printMailboxes(client) {
+  for (const mailbox of await listMailboxes(client)) {
+    const flags = mailbox.flags.length === 0 ? '' : colorize(` (${mailbox.flags.join(' ')})`, colors.gray);
+    console.log(`${mailbox.label}${flags}`);
+    if (mailbox.name !== mailbox.label) {
+      console.log(colorize(`    wire: ${mailbox.name}`, colors.gray));
+    }
+  }
+}
+
+/**
+ * Resolves the two mailbox names, opens the source and fetches the headers of
+ * the messages the UIDs select. Everything that can still abort the run
+ * happens here, before anything is touched.
+ * @param {ImapClient} client
+ * @param {ReturnType<typeof parseArgs>} options
+ * @returns {Promise<{source: string, dest: string, uidList: string, found: Map<number, Buffer>}>}
+ */
+async function prepareMove(client, options) {
+  if (options.uids.length === 0) throw new Error('--uids is required (see read-mail.js for the UIDs)');
+  if (options.to === null) throw new Error('--to is required (the destination label)');
+
+  const source = toWireName(options.mailbox);
+  const dest = toWireName(options.to);
+  refuseSystemFolder('source', utf7Decode(source));
+  refuseSystemFolder('destination', utf7Decode(dest));
+  if (source === dest) throw new Error(`the source and the destination are the same mailbox: "${utf7Decode(source)}"`);
+
+  // The dry run opens the mailbox read-only; only --apply takes it writable.
+  await client.send(`${options.apply ? 'SELECT' : 'EXAMINE'} ${quoted(source)}`);
+
+  const found = await fetchHeaders(client, options.uids);
+  const missing = options.uids.filter((uid) => !found.has(uid));
+  if (missing.length > 0) {
+    throw new Error(`no such message(s) in "${utf7Decode(source)}": UID ${missing.join(', ')}`);
+  }
+  return { source, dest, uidList: options.uids.join(','), found };
+}
+
+/**
+ * Prints the plan: one line per message, framed by the two labels.
+ * @param {number[]} uids
+ * @param {{source: string, dest: string, found: Map<number, Buffer>}} plan
+ */
+function printPlan(uids, plan) {
+  const from = utf7Decode(plan.source);
+  const to = utf7Decode(plan.dest);
+  console.log(`Move ${uids.length} message(s) from "${from}" to "${to}":`);
+  for (const uid of uids) {
+    const raw = plan.found.get(uid);
+    const uidText = colorize(`#${uid}`, colors.gray);
+    console.log(`  ${uidText}  ${raw ? describeMessage(raw) : ''}`);
+  }
+}
+
+/**
+ * The move itself: COPY onto the destination label - creating it when Gmail
+ * answers TRYCREATE - and only then let the source go.
+ * @param {ImapClient} client
+ * @param {{uidList: string, dest: string}} plan
+ */
+async function applyMove(client, plan) {
+  const { uidList, dest } = plan;
+  try {
+    await client.send(`UID COPY ${uidList} ${quoted(dest)}`);
+  } catch (err) {
+    // Gmail answers TRYCREATE for a label that does not exist yet.
+    if (!(err instanceof Error) || !/TRYCREATE/.test(err.message)) throw err;
+    await client.send(`CREATE ${quoted(dest)}`);
+    console.log(colorize(`Created the label "${utf7Decode(dest)}".`, colors.gray));
+    await client.send(`UID COPY ${uidList} ${quoted(dest)}`);
+  }
+  // Only after the copy is safe on the destination does the source let go.
+  const deletedFlag = String.raw`(\Deleted)`;
+  await client.send(`UID STORE ${uidList} +FLAGS.SILENT ${deletedFlag}`);
+  await client.send(`UID EXPUNGE ${uidList}`);
+}
+
 async function main() {
   let options;
   try {
@@ -162,60 +244,20 @@ async function main() {
     await client.send(`LOGIN ${quoted(user)} ${quoted(pass)}`);
 
     if (options.list) {
-      for (const mailbox of await listMailboxes(client)) {
-        const flags = mailbox.flags.length === 0 ? '' : colorize(` (${mailbox.flags.join(' ')})`, colors.gray);
-        console.log(`${mailbox.label}${flags}`);
-        if (mailbox.name !== mailbox.label) {
-          console.log(colorize(`    wire: ${mailbox.name}`, colors.gray));
-        }
-      }
+      await printMailboxes(client);
       return;
     }
 
-    if (options.uids.length === 0) throw new Error('--uids is required (see read-mail.js for the UIDs)');
-    if (options.to === null) throw new Error('--to is required (the destination label)');
-
-    const source = toWireName(options.mailbox);
-    const dest = toWireName(options.to);
-    refuseSystemFolder('source', utf7Decode(source));
-    refuseSystemFolder('destination', utf7Decode(dest));
-    if (source === dest) throw new Error(`the source and the destination are the same mailbox: "${utf7Decode(source)}"`);
-
-    // The dry run opens the mailbox read-only; only --apply takes it writable.
-    await client.send(`${options.apply ? 'SELECT' : 'EXAMINE'} ${quoted(source)}`);
-
-    const uidList = options.uids.join(',');
-    const found = await fetchHeaders(client, options.uids);
-    const missing = options.uids.filter((uid) => !found.has(uid));
-    if (missing.length > 0) {
-      throw new Error(`no such message(s) in "${utf7Decode(source)}": UID ${missing.join(', ')}`);
-    }
-
-    console.log(`Move ${options.uids.length} message(s) from "${utf7Decode(source)}" to "${utf7Decode(dest)}":`);
-    for (const uid of options.uids) {
-      const raw = found.get(uid);
-      console.log(`  ${colorize(`#${uid}`, colors.gray)}  ${raw ? describeMessage(raw) : ''}`);
-    }
-
+    const plan = await prepareMove(client, options);
+    printPlan(options.uids, plan);
     if (!options.apply) {
       console.log(colorize('\nDry run: nothing was changed. Re-run with --apply to perform this move.', colors.yellow));
       console.log(colorize('An agent needs the user\'s explicit approval of this exact move first (CLAUDE.md).', colors.yellow));
       return;
     }
 
-    try {
-      await client.send(`UID COPY ${uidList} ${quoted(dest)}`);
-    } catch (err) {
-      // Gmail answers TRYCREATE for a label that does not exist yet.
-      if (!(err instanceof Error) || !/TRYCREATE/.test(err.message)) throw err;
-      await client.send(`CREATE ${quoted(dest)}`);
-      console.log(colorize(`Created the label "${utf7Decode(dest)}".`, colors.gray));
-      await client.send(`UID COPY ${uidList} ${quoted(dest)}`);
-    }
-    // Only after the copy is safe on the destination does the source let go.
-    await client.send(`UID STORE ${uidList} +FLAGS.SILENT (\\Deleted)`);
-    await client.send(`UID EXPUNGE ${uidList}`);
-    console.log(colorize(`\nMoved ${options.uids.length} message(s) to "${utf7Decode(dest)}".`, colors.green));
+    await applyMove(client, plan);
+    console.log(colorize(`\nMoved ${options.uids.length} message(s) to "${utf7Decode(plan.dest)}".`, colors.green));
   } finally {
     await client.logout();
   }
