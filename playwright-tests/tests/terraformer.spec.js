@@ -239,17 +239,17 @@ test.describe('Terraformer Calculator - Collector Enhancement', () => {
         await page.locator('#solar-plant-level').fill('10');
         await page.locator('#solar-plant-level').blur();
         await page.locator('#player-class-1').check();
-        // round(0.1 * 518)
-        await expect(page.locator('#class-bonus-energy')).toHaveText('52');
+        // floor(0.1 * 518)
+        await expect(page.locator('#class-bonus-energy')).toHaveText('51');
         await openLifeformsTab(page);
         await page.locator('#lf-collector-class-bonus').fill('50');
         await page.locator('#lf-collector-class-bonus').blur();
-        // round(0.1 * 1.5 * 518)
-        await expect(page.locator('#class-bonus-energy')).toHaveText('78');
+        // floor(0.1 * 1.5 * 518)
+        await expect(page.locator('#class-bonus-energy')).toHaveText('77');
 
         await page.reload();
         await expect(page.locator('#lf-collector-class-bonus')).toHaveValue('50');
-        await expect(page.locator('#class-bonus-energy')).toHaveText('78');
+        await expect(page.locator('#class-bonus-energy')).toHaveText('77');
 
         // Under another class it counts for nothing.
         await page.locator('#player-class-0').check();

@@ -15,6 +15,12 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+### Fixed
+
+- Graviton, terraformer: the satellites offered are now the fewest whose energy, rounded down as the
+  game rounds it, reaches the requirement; the old model could show a requirement met on a planet the
+  game still reads a unit short, and the graviton lab then could not be started after all. <!-- site -->
+
 ## [2026-11-29] - site entry 80
 
 ### Added

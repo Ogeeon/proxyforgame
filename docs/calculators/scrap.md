@@ -27,7 +27,7 @@ Find out what the Scrap Merchant pays for your fleet and defenses in OGame: the 
 | `www/ogame/calc/js/scrap-fleetsave.js` | 221 |
 | `www/ogame/calc/js/scrap-data-collector.js` | 163 |
 | `www/ogame/calc/js/scrap-renderer.js` | 215 |
-| `www/ogame/calc/js/scrap-orchestration.js` | 513 |
+| `www/ogame/calc/js/scrap-orchestration.js` | 516 |
 | `www/ogame/calc/js/scrap-profile.js` | 339 |
 
 The page also loads these shared scripts:

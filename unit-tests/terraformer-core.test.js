@@ -164,9 +164,11 @@ describe('Terraformer Calculator - Core computation', () => {
     });
 
     it('the Collector Enhancement raises the collector energy bonus', () => {
-        // +10% raised by half is +15% of the base, rounded as the game shows it.
+        // +10% raised by half is +15% of the base, floored as the game shows it:
+        // floor(0.15 * 518) = 77, where the old rounding said 78.
         const r = compute({ solarPlantLevel: 10, playerClass: 1, collectorClassBonus: 50 });
-        expect(r.classEnergyBonus).toBe(Math.round(0.15 * r.solarPlantEnergy));
+        expect(r.classEnergyBonus).toBe(Math.floor(0.15 * r.solarPlantEnergy));
+        expect(r.classEnergyBonus).toBe(77);
         expect(r.classEnergyBonus).toBeGreaterThan(compute({ solarPlantLevel: 10, playerClass: 1 }).classEnergyBonus);
         // ...and every new satellite carries the raised share too.
         expect(compute({ playerClass: 1, collectorClassBonus: 50 }).energyPerSat).toBeCloseTo(23 * 1.15);

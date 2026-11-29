@@ -24,7 +24,7 @@ Compare metal, crystal, and deuterium trades in OGame and see how much you recei
 | File | Lines |
 |------|-------|
 | `www/ogame/calc/js/trade-core.js` | 552 |
-| `www/ogame/calc/js/trade.js` | 1377 |
+| `www/ogame/calc/js/trade.js` | 1404 |
 | `www/ogame/calc/js/trade-profile.js` | 207 |
 
 The page also loads these shared scripts:

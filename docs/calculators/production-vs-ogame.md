@@ -190,6 +190,13 @@ four decimals, so no real fraction is that close to a whole number.
   unrounded amounts for the totals, the energy and the coefficient.
 * The costs, graviton and terraformer calculators read the production through the same
   functions, so their hourly figures follow the game too (a few units out of 100 000).
+* `planetEnergy` — the graviton and terraformer planet model — now follows the same two
+  rules: every bonus row is floored, and the total is the floor of the exact sum, not the
+  sum of the rounded rows. It had kept the old round-each-bonus model, which let
+  `satellitesForEnergy` accept a satellite count whose in-game energy sits 1–2 below the
+  requirement: the user builds the recommended satellites and the game still reads the
+  graviton lab as unaffordable. A seeded sweep of the shipped core lands in that gap in
+  47 of 200 000 random parameter sets (~1 in 4 300).
 
 ### Not covered by a capture
 

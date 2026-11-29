@@ -312,17 +312,17 @@ test.describe('Graviton Calculator - Collector Enhancement', () => {
         await page.locator('#solar-plant-level').fill('10');
         await page.locator('#solar-plant-level').blur();
         await page.locator('#player-class-1').check();
-        // round(0.1 * 518)
-        await expect(page.locator('#class-bonus-energy')).toHaveText('52');
+        // floor(0.1 * 518)
+        await expect(page.locator('#class-bonus-energy')).toHaveText('51');
         await openLifeformsTab(page);
         await page.locator('#lf-collector-class-bonus').fill('50');
         await page.locator('#lf-collector-class-bonus').blur();
-        // round(0.1 * 1.5 * 518)
-        await expect(page.locator('#class-bonus-energy')).toHaveText('78');
+        // floor(0.1 * 1.5 * 518)
+        await expect(page.locator('#class-bonus-energy')).toHaveText('77');
 
         await page.reload();
         await expect(page.locator('#lf-collector-class-bonus')).toHaveValue('50');
-        await expect(page.locator('#class-bonus-energy')).toHaveText('78');
+        await expect(page.locator('#class-bonus-energy')).toHaveText('77');
 
         // Under another class it counts for nothing.
         await page.locator('#player-class-2').check();
@@ -345,13 +345,13 @@ test.describe('Graviton Calculator - Officers', () => {
         await page.locator('#solar-plant-level').fill('10');
         await page.locator('#solar-plant-level').blur();
         await page.locator('#engineer').check();
-        // round(0.1 * 518)
-        await expect(page.locator('#officers-bonus-energy')).toHaveText('52');
+        // floor(0.1 * 518)
+        await expect(page.locator('#officers-bonus-energy')).toHaveText('51');
         for (const id of ['#geologist', '#technocrat', '#admiral', '#commander']) {
             await page.locator(id).check();
         }
-        // round(0.1 * 518) + round(0.02 * 518): two bonuses, each rounded
-        await expect(page.locator('#officers-bonus-energy')).toHaveText('62');
+        // floor(0.1 * 518) + floor(0.02 * 518): two bonuses, each floored
+        await expect(page.locator('#officers-bonus-energy')).toHaveText('61');
     });
 
     test('a bonus saved before the officers had checkboxes is read as officers', async ({ page }) => {
@@ -362,7 +362,7 @@ test.describe('Graviton Calculator - Officers', () => {
         for (const id of ['#engineer', '#geologist', '#technocrat', '#admiral', '#commander']) {
             await expect(page.locator(id)).toBeChecked();
         }
-        await expect(page.locator('#officers-bonus-energy')).toHaveText('62');
+        await expect(page.locator('#officers-bonus-energy')).toHaveText('61');
     });
 });
 

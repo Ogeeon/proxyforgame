@@ -23,7 +23,7 @@ Calculate the energy, resources, and time needed to terraform an OGame planet, i
 
 | File | Lines |
 |------|-------|
-| `www/ogame/calc/js/terraformer-core.js` | 224 |
+| `www/ogame/calc/js/terraformer-core.js` | 232 |
 | `www/ogame/calc/js/terraformer-data-collector.js` | 151 |
 | `www/ogame/calc/js/terraformer-renderer.js` | 100 |
 | `www/ogame/calc/js/terraformer-orchestration.js` | 367 |

@@ -255,9 +255,10 @@ function getStorageCapacity(level) {
  */
 
 /**
- * Energy the planet produces, by source. The plants and satellites give the
- * base; every bonus is a share of that base, rounded on its own, the way the
- * production calculator lays out its energy rows.
+ * Energy the planet produces, by source. The plants and satellites give the base;
+ * every bonus row is the floor of its share of that base and `total` is the floor
+ * of the exact sum, not the sum of the shown rows — the rounding the game's
+ * energy table uses (issue #87, production-vs-ogame.md, section 2).
  * @param {PlanetEnergyParams} p
  * @returns {{solarPlant: number, fusionPlant: number, satellites: number, booster: number,
  *   engineer: number, fullCrew: number, playerClass: number, trader: number,
@@ -281,11 +282,14 @@ function planetEnergy(p) {
 	const bonus = {
 		booster: 0, engineer: 0, fullCrew: 0, playerClass: 0, trader: 0, lfTech: 0, lfBuildings: 0,
 	};
-	let total = base;
+	let shares = 0;
 	for (const key of /** @type {(keyof typeof factors)[]} */ (Object.keys(factors))) {
-		bonus[key] = Math.round(base * factors[key]);
-		total += bonus[key];
+		bonus[key] = floorExact(base * factors[key]); // each row, floored as the game shows it
+		shares += factors[key];
 	}
+	// The floor of the exact sum: the total can sit above the sum of the floored
+	// rows, exactly as the game's total exceeds the rows it prints (issue #87).
+	const total = floorExact(base * (1 + shares));
 	return { solarPlant, fusionPlant, satellites, ...bonus, total };
 }
 
@@ -321,8 +325,9 @@ function satelliteEnergyYield(p) {
 /**
  * The fewest satellites to add for the planet's energy to reach `required`:
  * none when it already does, Infinity when satellites yield nothing. Each
- * candidate count is checked against planetEnergy itself, so the rounding of
- * the base and of every bonus is the one the planet will actually show.
+ * candidate count is checked against planetEnergy itself, so the game's floor
+ * rounding governs the answer: rows floored, total the floored exact sum
+ * (issue #87).
  * @param {PlanetEnergyParams} p
  * @param {number} required
  * @returns {number}

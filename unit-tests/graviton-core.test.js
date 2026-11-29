@@ -143,9 +143,11 @@ describe('Graviton Calculator - Core computation', () => {
     });
 
     it('the Collector Enhancement raises the collector energy bonus', () => {
-        // +10% raised by half is +15% of the base, rounded as the game shows it.
+        // +10% raised by half is +15% of the base, floored as the game shows it:
+        // floor(0.15 * 518) = 77, where the old rounding said 78.
         const r = compute({ solarPlantLevel: 10, playerClass: 1, collectorClassBonus: 50 });
-        expect(r.classEnergyBonus).toBe(Math.round(0.15 * r.solarPlantEnergy));
+        expect(r.classEnergyBonus).toBe(Math.floor(0.15 * r.solarPlantEnergy));
+        expect(r.classEnergyBonus).toBe(77);
         expect(r.classEnergyBonus).toBeGreaterThan(compute({ solarPlantLevel: 10, playerClass: 1 }).classEnergyBonus);
         // ...and every new satellite carries the raised share too.
         expect(compute({ playerClass: 1, collectorClassBonus: 50 }).energyPerSat).toBeCloseTo(23 * 1.15);
@@ -164,6 +166,72 @@ describe('Graviton Calculator - Core computation', () => {
         const r = compute({ maxPlanetTemp: -120, disChLevel: 30, gravitonLevel: 1 });
         expect(r.energyPerSat).toBeCloseTo(3 * 1.45);
         expect(r.neededSats).toBe(Math.ceil(300000 / (3 * 1.45)));
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Gap cases from the seeded probe (docs/plans/planet-energy-rounding.md §5):
+// the old round-each-bonus model declared these requirements met on a planet
+// the game read 1-2 energy short. Under the floored model the search returns
+// exactly one satellite more, and the totals below are the game's own.
+// ---------------------------------------------------------------------------
+
+describe('Graviton Calculator - game-faithful rounding closes the gap (#87)', () => {
+    /**
+     * @param {Object} p Full calculator parameters of the probe case
+     * @param {number} required The energy requirement
+     * @param {number} neededSats The fixed model's answer
+     * @param {number} totalAtReached Planet energy after building them all
+     * @param {number} totalOneSatShort One satellite less — the game falls short
+     */
+    function expectGapClosed(p, required, neededSats, totalAtReached, totalOneSatShort) {
+        const r = compute(p);
+        expect(r.energyRequirement).toBe(required);
+        expect(r.neededSats).toBe(neededSats);
+        const built = compute({ ...p, solarSatellitesCount: p.solarSatellitesCount + neededSats });
+        expect(built.availableEnergy).toBe(totalAtReached);
+        const short = compute({ ...p, solarSatellitesCount: p.solarSatellitesCount + neededSats - 1 });
+        expect(short.availableEnergy).toBe(totalOneSatShort);
+        expect(short.availableEnergy).toBeLessThan(required);
+    }
+
+    it('probe case 0: Collector, booster 3, two energy short of 300k', () => {
+        expectGapClosed({
+            shipyardLevel: 59, nanitesFactoryLevel: 51, universeSpeed: 3, energyTechLevel: 16,
+            hyperTechLevel: 0, maxPlanetTemp: 93, energyBonus: 0, solarPlantLevel: 8,
+            solarPlantPercent: 80, fusionPlantLevel: 26, fusionPlantPercent: 50,
+            solarSatellitesCount: 277, solarSatellitesPercent: 50, debrisPercent: 30,
+            playerClass: 1, isTrader: false, energyBoost: 3, disChLevel: 28, gravitonLevel: 1,
+            totalLFEnrgBonus: 53, collectorClassBonus: 19, scCapacityIncrease: 0,
+            lcCapacityIncrease: 0, rcCapacityIncrease: 0, crysAvailable: 0, deutAvailable: 0,
+            deutInDebris: false,
+        }, 300000, 3459, 300043, 299998);
+    });
+
+    it('probe case 1: full crew and Trader, one energy short of 300k', () => {
+        expectGapClosed({
+            shipyardLevel: 111, nanitesFactoryLevel: 34, universeSpeed: 4, energyTechLevel: 12,
+            hyperTechLevel: 14, maxPlanetTemp: 48, energyBonus: 2, solarPlantLevel: 1,
+            solarPlantPercent: 90, fusionPlantLevel: 22, fusionPlantPercent: 80,
+            solarSatellitesCount: 1022, solarSatellitesPercent: 100, debrisPercent: 30,
+            playerClass: 2, isTrader: true, energyBoost: 1, disChLevel: 19, gravitonLevel: 1,
+            totalLFEnrgBonus: 77, collectorClassBonus: 64, scCapacityIncrease: 0,
+            lcCapacityIncrease: 0, rcCapacityIncrease: 0, crysAvailable: 0, deutAvailable: 0,
+            deutInDebris: false,
+        }, 300000, 2602, 300071, 299999);
+    });
+
+    it('probe case 2: engineer and Collector, one energy short of 900k', () => {
+        expectGapClosed({
+            shipyardLevel: 238, nanitesFactoryLevel: 194, universeSpeed: 3, energyTechLevel: 2,
+            hyperTechLevel: 7, maxPlanetTemp: 54, energyBonus: 1, solarPlantLevel: 57,
+            solarPlantPercent: 80, fusionPlantLevel: 5, fusionPlantPercent: 50,
+            solarSatellitesCount: 215, solarSatellitesPercent: 80, debrisPercent: 30,
+            playerClass: 1, isTrader: false, energyBoost: 0, disChLevel: 23, gravitonLevel: 2,
+            totalLFEnrgBonus: 50, collectorClassBonus: 38, scCapacityIncrease: 0,
+            lcCapacityIncrease: 0, rcCapacityIncrease: 0, crysAvailable: 0, deutAvailable: 0,
+            deutInDebris: false,
+        }, 900000, 8510, 900053, 899999);
     });
 });
 

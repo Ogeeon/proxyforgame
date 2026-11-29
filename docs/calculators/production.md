@@ -25,8 +25,8 @@ Calculate metal, crystal, and deuterium production, energy use, and mine upgrade
 |------|-------|
 | `www/ogame/calc/js/production-core.js` | 747 |
 | `www/ogame/calc/js/production-data-collector.js` | 455 |
-| `www/ogame/calc/js/production-renderer.js` | 223 |
-| `www/ogame/calc/js/production-orchestration.js` | 1332 |
+| `www/ogame/calc/js/production-renderer.js` | 230 |
+| `www/ogame/calc/js/production-orchestration.js` | 1351 |
 | `www/ogame/calc/js/production-profile.js` | 539 |
 
 The page also loads these shared scripts:
