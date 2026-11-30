@@ -388,16 +388,17 @@ Bonus energy is 230 = 1.022 % of 22 507, which pins the research percentage inde
 
 Totals are unaffected — this is purely which row the number lands in.
 
-## 6. The Collector class bonus is shown raw, not amplified — FIXED
+## 6. The Collector class bonus is taken as the game's panel prints it — FIXED
 
 Section 1 removed the technology-bonus multiplier because the percentages on OGame's
-life form research panel already include it. The character-class panel is the
-exception: it shows the *raw* research value.
+life form research panel already include it. The character-class panel turned out to
+work the same way — its "Total" is already amplified too — but that was measured only
+later, and the first fix here went the other way.
 
 Reference case E — Rock'tal, universe speed 8, plasma 16, all officers, Collector +
 Traders, max temperature −17, position 11, Metal Mine 42 / Crystal Mine 34 /
 Deuterium Synthesizer 36 / Solar Plant 25, 6 567 satellites, 985 crawlers at 150 %.
-Rock'tal Collector Enhancement level 1 → 0.2 % on the class panel. Entering 0.2 left
+Rock'tal Collector Enhancement level 1 → 0.2 % raw research value. Entering 0.2 left
 the Class and Crawler rows below OGame's by more than the ±1 of section 2:
 
 | Row | OGame | 0.2 % entered | 0.2086 % entered |
@@ -420,13 +421,26 @@ raw) decomposable into the 0.02 %-per-level steps the researches actually grow b
 4.3 % is also exactly life form experience level 43 at the 0.1 %/level rate that
 replaced the original 1 %/level in the December 2022 Artefacts Update.
 
-**Fix:** the *Lifeform level* input is back — as a plain experience level (0–100),
-next to the class bonus on the LifeForms tab. `collectorClassBonusPct()` in
-`production-core.js` multiplies the entered class bonus by `1 + level × 0.001` and
-feeds the result to the four places that consume it (mines, satellites, the energy
-balance and crawlers). Nothing else is amplified: the research and building
-percentages stay exactly as entered, so section 1 still holds. A saved cookie without
-`lfExpLevel` reads back as level 0, which leaves the old behaviour untouched.
+**First fix (507d350, 2026-08-02):** took the premise above — the class panel shows
+the *raw* research value — at face value: it brought the *Lifeform level* input back
+as a plain experience level (0–100), next to the class bonus on the LifeForms tab,
+and had `collectorClassBonusPct()` in `production-core.js` multiply the entered class
+bonus by `1 + level × 0.001`, feeding the result to the four consumers (mines,
+satellites, the energy balance and crawlers).
+
+**Corrected (9c4ebb2, 2026-09-27):** screenshots of a German player's life form panel
+settled the premise — the panel's "Total" *is* the amplification itself, already
+carrying the technology bonus: every bonus line listed under a class is the base
+value times 1 + Total/100. The 0.2086 % that matched case E is therefore what the
+game prints, not something the calculator has to derive. The *Lifeform level* input
+is gone again (with `lfExpLevel`, `lfKaeleshLevel` and `lfRocktalLevel`), and the
+class-bonus field takes the panel value verbatim: the hint beside it names the game
+figure it wants — "Total", row "Collector" in the table of life form bonuses.
+`collectorClassBonusPct()` now returns the entered percent unchanged and feeds it to
+the same four consumers; a player who enters what the game shows is correct at once,
+so nothing had to be migrated in the cookies. Nothing else is amplified: the research
+and building percentages stay exactly as entered, so section 1 still holds. Test
+anchor: `unit-tests/production-core.test.js:223-230`.
 
 ## 7. Crawler energy consumption was not reduced by the lf-crawler-bonus research — FIXED
 
