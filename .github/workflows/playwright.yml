@@ -188,7 +188,7 @@ jobs:
       # pulls in; only a JRE has to be provided. Pinned rather than left to whatever
       # the runner image happens to preinstall.
       - name: Set up Java for the Nu Html Checker
-        uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78 # v6.2.0
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
@@ -208,7 +208,7 @@ jobs:
       # The standalone checkers `make check` runs, at the versions mise.toml pins -
       # the same file developers install from, so CI cannot run a different linter.
       - name: Set up mise
-        uses: jdx/mise-action@d5574b52816a478f9d4e6529a3f6ff17a8a36785 # v5.2.8
+        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
 
       # A slow apt or npm mirror can stall this step for most of the job's
       # 45 minutes; failing it early makes a rerun the obvious next move.
