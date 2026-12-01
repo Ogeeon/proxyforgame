@@ -401,7 +401,7 @@ test.describe('Expeditions Calculator - MCP tools', () => {
 // as well as by hover. The Collector bonus question mark stands in for them all.
 // ---------------------------------------------------------------------------
 
-const bonusHintIcon = 'label[for="class-bonus-collector"] + i[data-bs-toggle="tooltip"]';
+const bonusHintIcon = '.input-group:has(#class-bonus-collector) + i[data-bs-toggle="tooltip"]';
 
 async function openTooltipPage(context, page) {
     await openDom(context, page);
@@ -457,6 +457,6 @@ test.describe('Expeditions Calculator - tooltip activation on a touch screen', (
         // setTimeout(0)); the bubble must outlive both.
         await page.waitForTimeout(400);
         await expect(tooltipBubble(page)).toBeVisible();
-        await expect(tooltipBubble(page)).toContainText('Dark Matter is unaffected');
+        await expect(tooltipBubble(page)).toContainText("row 'Collector'");
     });
 });
