@@ -69,7 +69,7 @@ release section; it is the source of truth for the other eleven translations.
 
 ### Added
 
-- Expeditions calculator: an "Economy speed increases expedition rewards" checkbox for the Collector and the General - the Orion rebalancing (OGame 13.1) extends the economy-speed multiplier of expedition finds to these classes, so far only in the universes that run Orion: the new ones since 06.11.2026, all existing ones expected on 30.11.2026. Unticked by default; hidden for the Discoverer, whose finds have always scaled, and it never touches Dark Matter. The MCP server's `ogame_expedition` tool takes the same choice as its `orionEcoRewards` argument. <!-- site -->
+- Expeditions calculator: following the confirmed Orion rollout to all universes, economy speed now always scales resource and ship finds for every player class. The temporary checkbox and the MCP `orionEcoRewards` argument have been removed. Dark Matter remains unaffected. <!-- site -->
 
 ### Fixed
 

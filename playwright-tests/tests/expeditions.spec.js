@@ -119,36 +119,14 @@ test.describe('Expeditions Calculator - DOM integration', () => {
         await expect(page.locator('#max-points')).toHaveText(/^40,000/);
     });
 
-    test('the Orion checkbox scales a General\'s finds with the economy speed', async ({ page }) => {
-        // The Discoverer the page opens on already has the speed in its finds.
-        await expect(page.locator('#orion-eco-rewards-row')).toBeHidden();
-
+    test('the economy speed scales a General\'s finds', async ({ page }) => {
         await fillNumber(page, '#numLC', 100);
         await page.locator('#universe-speed').selectOption('5');
         await page.locator('#player-class').selectOption('2');
 
-        await expect(page.locator('#orion-eco-rewards-row')).toBeVisible();
-        await expect(page.locator('#max-points')).toHaveText(/^40,000/);
-
-        await page.locator('#orion-eco-rewards').check();
         await expect(page.locator('#max-points')).toHaveText(/^200,000/); // 1 * 5 * 40000
         await expect(page.locator('#max-find-met')).toHaveText(/^200,000/);
         await expect(page.locator('#dark-matter-find')).toHaveText('1,800'); // never eco-scaled
-    });
-
-    test('the Orion checkbox keeps its state across a class switch', async ({ page }) => {
-        await page.locator('#universe-speed').selectOption('5');
-        await page.locator('#player-class').selectOption('2');
-        await page.locator('#orion-eco-rewards').check();
-
-        await page.locator('#player-class').selectOption('0');
-        await expect(page.locator('#orion-eco-rewards-row')).toBeHidden();
-        await expect(page.locator('#max-points')).toHaveText(/^300,000/); // 1.5 * 5 * 40000
-
-        await page.locator('#player-class').selectOption('2');
-        await expect(page.locator('#orion-eco-rewards-row')).toBeVisible();
-        await expect(page.locator('#orion-eco-rewards')).toBeChecked();
-        await expect(page.locator('#max-points')).toHaveText(/^200,000/);
     });
 
     test('the life-form cargo bonus feeds the capacity', async ({ page }) => {
@@ -176,14 +154,11 @@ test.describe('Expeditions Calculator - DOM integration', () => {
         await fillNumber(page, '#numLC', 10);
         await fillNumber(page, '#percent-resources', 25);
         await page.locator('#player-class').selectOption('2');
-        await page.locator('#orion-eco-rewards').check();
 
         await page.locator('#reset').click();
         await expect(page.locator('#numLC')).toHaveValue('0');
         await expect(page.locator('#percent-resources')).toHaveValue('0');
         await expect(page.locator('#player-class')).toHaveValue('0');
-        await expect(page.locator('#orion-eco-rewards')).not.toBeChecked();
-        await expect(page.locator('#orion-eco-rewards-row')).toBeHidden();
         await expect(page.locator('#storage-capacity')).toHaveText('0');
     });
 
@@ -200,15 +175,6 @@ test.describe('Expeditions Calculator - DOM integration', () => {
         await page.reload();
         await expect(page.locator('#numLC')).toHaveValue('7');
         await expect(page.locator('#percent-ships')).toHaveValue('12');
-    });
-
-    test('the Orion checkbox survives a reload', async ({ page }) => {
-        await page.locator('#player-class').selectOption('1');
-        await page.locator('#orion-eco-rewards').check();
-
-        await page.reload();
-        await expect(page.locator('#orion-eco-rewards-row')).toBeVisible();
-        await expect(page.locator('#orion-eco-rewards')).toBeChecked();
     });
 
     test('the API accordion documents the URL parameters', async ({ page }) => {
@@ -399,12 +365,10 @@ test.describe('Expeditions Calculator - URL API', () => {
         await expect(page.locator('#numPA')).toHaveValue('1');
     });
 
-    test('a class from the URL shows the Orion checkbox row unchecked', async ({ context, page }) => {
+    test('a class from the URL is applied', async ({ context, page }) => {
         await openDom(context, page, PAGE_URL + '?c=1');
 
         await expect(page.locator('#player-class')).toHaveValue('1');
-        await expect(page.locator('#orion-eco-rewards-row')).toBeVisible();
-        await expect(page.locator('#orion-eco-rewards')).not.toBeChecked();
     });
 });
 
@@ -434,37 +398,32 @@ test.describe('Expeditions Calculator - MCP tools', () => {
 // ---------------------------------------------------------------------------
 // Tooltip activation: attachTooltips() gives every anchor a tabindex and
 // common.css gives it cursor: pointer, so a hint icon opens by tap and by Tab
-// as well as by hover. The Orion row's question mark stands in for them all.
+// as well as by hover. The Collector bonus question mark stands in for them all.
 // ---------------------------------------------------------------------------
 
-const orionHintIcon = '#orion-eco-rewards-row i[data-bs-toggle="tooltip"]';
+const bonusHintIcon = 'label[for="class-bonus-collector"] + i[data-bs-toggle="tooltip"]';
 
-// The row starts d-none in the markup and is hidden for the Discoverer the
-// page opens on - its finds already scale with the economy speed - so a
-// non-Discoverer class has to be selected before the icon is reachable.
-async function showOrionRow(context, page) {
+async function openTooltipPage(context, page) {
     await openDom(context, page);
-    await page.locator('#player-class').selectOption('2');
-    await expect(page.locator('#orion-eco-rewards-row')).toBeVisible();
 }
 
 test.describe('Expeditions Calculator - tooltip activation', () => {
     test.beforeEach(async ({ context, page }) => {
-        await showOrionRow(context, page);
+        await openTooltipPage(context, page);
     });
 
     test('the hint icon takes focus and shows the tooltip', async ({ page }) => {
-        const icon = page.locator(orionHintIcon);
-        await expectTooltipTitle(icon, /Dark Matter is unaffected/);
+        const icon = page.locator(bonusHintIcon);
+        await expectTooltipTitle(icon, /row 'Collector'/);
 
         await icon.focus();
-        await expect(tooltipBubble(page)).toContainText('Dark Matter is unaffected');
+        await expect(tooltipBubble(page)).toContainText("row 'Collector'");
     });
 
     test('the hint icon reads as interactive in the computed style', async ({ page }) => {
         // cursor: pointer is what iOS Safari's first-tap hover heuristic
         // looks for before it emulates the mouse events of a tap.
-        await expect(page.locator(orionHintIcon)).toHaveCSS('cursor', 'pointer');
+        await expect(page.locator(bonusHintIcon)).toHaveCSS('cursor', 'pointer');
     });
 
     test('a mouse click un-pins the tooltip again', async ({ page }) => {
@@ -472,9 +431,9 @@ test.describe('Expeditions Calculator - tooltip activation', () => {
         // click-to-unpin handler in sidebar.js still hides the bubble the
         // click would otherwise leave pinned on the focused anchor (touch
         // pointers skip it - there the click is the tap that opens the bubble).
-        const icon = page.locator(orionHintIcon);
+        const icon = page.locator(bonusHintIcon);
         await icon.hover();
-        await expect(tooltipBubble(page)).toContainText('Dark Matter is unaffected');
+        await expect(tooltipBubble(page)).toContainText("row 'Collector'");
         await icon.click();
         await expect(tooltipBubble(page)).toBeHidden();
     });
@@ -487,12 +446,12 @@ test.describe('Expeditions Calculator - tooltip activation on a touch screen', (
     test.use({ isMobile: true, hasTouch: true });
 
     test.beforeEach(async ({ context, page }) => {
-        await showOrionRow(context, page);
+        await openTooltipPage(context, page);
     });
 
     test('the hint icon shows the tooltip on a tap', async ({ page }) => {
-        await page.locator(orionHintIcon).tap();
-        await expect(tooltipBubble(page)).toContainText('Dark Matter is unaffected');
+        await page.locator(bonusHintIcon).tap();
+        await expect(tooltipBubble(page)).toContainText("row 'Collector'");
         // A tap is a click too, and the unpin handler in sidebar.js used to
         // hide the bubble in the same instant (once directly, once via a
         // setTimeout(0)); the bubble must outlive both.

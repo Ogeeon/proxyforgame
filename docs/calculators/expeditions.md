@@ -50,7 +50,6 @@ The calculator keeps these settings in `options_expeditions`:
 - `highTop`
 - `playerClass`
 - `universeSpeed`
-- `orionEcoRewards`
 - `hyperTechLevel`
 - `percentRes`
 - `percentShips`

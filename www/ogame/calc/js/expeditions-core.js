@@ -140,7 +140,7 @@ class ExpeditionsCalculator {
    * Run the full computation for a set of parameters.
    *
    * @param {Object} p Parameters collected from the form:
-   *   highTop, playerClass, universeSpeed, orionEcoRewards (optional boolean),
+   *   highTop, playerClass, universeSpeed,
    *   hyperTechLevel, percentRes, percentShips, classBonusCollector,
    *   classBonusDiscoverer, resourceDiscoveryBooster, darkMatterDiscoveryBonus,
    *   lfShipsBonuses, counts {abbrev: number}
@@ -152,12 +152,10 @@ class ExpeditionsCalculator {
     const { canFind, hasFindable } = ExpeditionsCalculator.findableTiers(p.counts);
     const isDiscoverer = p.playerClass === EXPEDITION_CLASS.DISCOVERER;
 
-    // Pathfinders raise the expedition yield; for a Discoverer both the base and
-    // the pathfinder multiplier scale with the universe speed. Since Orion
-    // (OGame 13.1) the Collector and the General scale the same way - opt-in,
-    // because Orion reached the existing universes only gradually.
+    // Pathfinders raise the expedition yield. Since Orion (OGame 13.1), the
+    // expedition yield scales with the universe economy speed for every class.
     const hasPathfinder = (p.counts.PA || 0) > 0;
-    const speed = (isDiscoverer || p.orionEcoRewards === true) ? p.universeSpeed : 1;
+    const speed = p.universeSpeed;
     let factor;
     if (hasPathfinder) {
       factor = (isDiscoverer ? 3 : 2) * speed;
