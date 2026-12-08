@@ -39,7 +39,7 @@
     "@popperjs/core": "^2.11.8",
     "@types/bootstrap": "^5.2.0",
     "@types/node": "^24.0.0",
-    "bootstrap": "5.3.8",
+    "bootstrap": "5.3.9",
     "bootstrap-icons": "1.13.2",
     "eslint": "^9.39.0",
     "globals": "^16.0.0",
