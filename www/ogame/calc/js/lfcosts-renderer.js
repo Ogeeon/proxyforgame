@@ -74,10 +74,12 @@ class LfRenderer {
         }
     }
 
-    /** Zero out a data row and reset its level input(s). */
+    /**
+     * Zero out a data row's result cells. The level inputs are what the player
+     * (or a profile) entered and survive the row showing no result: a row whose
+     * "to" equals its "from" builds nothing, but its fields hold their levels.
+     */
     clearRow(row, outerTab) {
-        row.children[2].children[0].value = 0;
-        if (outerTab === 1) row.children[3].children[0].value = 0;
         const fdc = outerTab === 1 ? 4 : 3;
         const numCells = outerTab === 0 ? 7 : 6;
         for (let cell = fdc; cell < fdc + numCells; cell++) {
@@ -85,6 +87,12 @@ class LfRenderer {
         }
         const techID = Number(row.children[0].innerHTML);
         if (ENERGY_TECH_IDS.has(techID)) this.renderEnergyTooltip(row, 0);
+    }
+
+    /** Back to an untouched row: the level inputs that clearRow leaves alone. */
+    clearRowInputs(row, outerTab) {
+        row.children[2].children[0].value = 0;
+        if (outerTab === 1) row.children[3].children[0].value = 0;
     }
 
     renderEnergyTooltip(row, energyCost) {

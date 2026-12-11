@@ -176,6 +176,11 @@ function getBuildTimeLF(params) {
 	const data = techData[techID];
 	if (data === undefined)
 		return 0;
+	// An empty range builds nothing: the one-second floor at the end is the game's
+	// minimum for a real build or research, and must not turn a do-nothing row -
+	// equal levels, not a demolition - into a phantom second of time.
+	if (techLevelFrom === techLevelTo)
+		return 0;
 	if (techLevelFrom >= techLevelTo && Number(techID) % 1000 > 100)
 		return 0;
 

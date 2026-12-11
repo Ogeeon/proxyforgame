@@ -222,6 +222,29 @@ test.describe('Lifeforms costs Calculator Page', () => {
         await expect.poll(() => transports('#table-1-2')).toEqual({ sc: 2055, lc: 411 });
     });
 
+    // Regression: a row whose "to" equals its "from" builds nothing, but its time
+    // cell showed the one-second minimum a real build gets, and the subtotals added
+    // those phantom seconds up.
+    test('[all items - multiple levels / buildings] an unchanged level shows no time', async ({ page }) => {
+        await page.locator('#tabtag-1').click();
+        const row = '#table-1-1 tr:nth-child(2)';
+        const from = page.locator(`${row} td:nth-child(3) input`);
+        const to = page.locator(`${row} td:nth-child(4) input`);
+        await from.fill('5');
+        await from.press('Enter');
+        await to.fill('7');
+        await to.press('Enter');
+        await expect(page.locator(`${row} td:nth-child(9)`)).not.toHaveText('00:00:00');
+        await to.fill('5');
+        await to.press('Enter');
+        await expect(page.locator(`${row} td:nth-child(9)`)).toHaveText('00:00:00');
+        // The entered levels stay put: the row shows nothing, the fields keep 5 and 5
+        await expect(from).toHaveValue('5');
+        await expect(to).toHaveValue('5');
+        // The table's subtotals row - the first of the six footer rows - keeps no leftover seconds
+        await expect(page.locator('#table-1-1 tr:nth-last-child(6) td:nth-child(8)')).toHaveText('00:00:00');
+    });
+
     test('[researches / human / research-centre bonus] reduces costs and time', async ({ page }) => {
         await page.locator('#tabtag-0').click();
         await page.locator('#tabtag-0-2').click();

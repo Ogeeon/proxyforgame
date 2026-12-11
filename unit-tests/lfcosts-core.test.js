@@ -64,6 +64,30 @@ describe('LF Costs Calculator - demolition points', () => {
     });
 });
 
+// Regression: on the several-levels tab a row whose "to" equals its "from" builds
+// nothing, but the one-second floor of getBuildTimeLF charged it a phantom second,
+// which the subtotals then added up over the rows. Only the 0 -> 0 row had a
+// special case; equal non-zero levels fell through to the floor.
+describe('LF Costs Calculator - an unchanged level costs no time', () => {
+    it('a building left at a non-zero level takes no time and costs nothing', () => {
+        const result = calc.calculate(11001, 5, 5, 0, 0, 0, PARAMS);
+        expect(result.time).toBe(0);
+        expect(result.metal).toBe(0);
+    });
+
+    it('a research left at a non-zero level takes no time', () => {
+        expect(calc.calculate(11101, 5, 5, 0, 0, 0, PARAMS).time).toBe(0);
+    });
+
+    it('a real one-level build still costs at least its second', () => {
+        expect(calc.calculate(11001, 5, 6, 0, 0, 0, PARAMS).time).toBeGreaterThanOrEqual(1);
+    });
+
+    it('a one-level demolition still costs at least its second', () => {
+        expect(calc.calculate(11001, 6, 5, 0, 0, 0, PARAMS).time).toBeGreaterThanOrEqual(1);
+    });
+});
+
 // The game counts points from the full cost: the Megalith and the research cost
 // reductions lower what the player pays, not what the build or research awards.
 describe('LF Costs Calculator - build points ignore cost reductions', () => {

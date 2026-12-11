@@ -263,18 +263,6 @@ class LfCostsOrchestrator {
         return [levelTo === 0 ? 0 : levelTo - 1, levelTo];
     }
 
-    /** Zeroes out a row's cost/time columns when the requested change is a no-op or invalid. */
-    _clearRowDisplay(row, outerTab) {
-        const fdc = outerTab === 1 ? 4 : 3;
-        row.children[fdc    ].innerHTML = '0';
-        row.children[fdc + 1].innerHTML = '0';
-        row.children[fdc + 2].innerHTML = '0';
-        row.children[fdc + 3].innerHTML = '0';
-        row.children[fdc + 4].innerHTML = '00:00:00';
-        row.children[fdc + 5].innerHTML = '0';
-        if (outerTab === 0) row.children[fdc + 6].innerHTML = '0';
-    }
-
     handleRowChange(inputEl) {
         const row = inputEl.parentNode.parentNode;
         const techID = Number(row.children[0].innerHTML);
@@ -299,7 +287,7 @@ class LfCostsOrchestrator {
         // Buildings can be demolished; for every other tech the new level must be strictly above the old one
         const isBuilding = techID % 1000 < 100;
         if (!(levelTo > levelFrom || isBuilding) || levelTo < 0) {
-            this._clearRowDisplay(row, outerTab);
+            this.renderer.clearRow(row, outerTab);
             this.techData[rowKey] = null;
             this.updateTotals();
             return;
@@ -571,6 +559,7 @@ class LfCostsOrchestrator {
             const rows = getTableRows(`#table-${outer}-1`);
             for (let row = 1; row < rows.length - FOOTER_ROWS; row++) {
                 this.renderer.clearRow(rows[row], outer);
+                this.renderer.clearRowInputs(rows[row], outer);
             }
             this._clearResearchRows(outer);
         }

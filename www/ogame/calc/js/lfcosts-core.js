@@ -80,8 +80,11 @@ class LfCalculator {
         return Math.min(50, params.researchCostReduction + 0.25 * lvl);
     }
 
+    /**
+     * The time a level range takes, getBuildTimeLF reducing it per race building.
+     * An empty range is no time at all - getBuildTimeLF itself says so.
+     */
     _getAdjustedTime(techID, levelFrom, levelTo, params) {
-        if (levelFrom == 0 && levelTo == 0) return 0;
         const megalithRdc = Math.min(0.99, params.race === 2 ? 0.01 * params.megalithLvl : 0);
         const lvl = this._researchReductionBuildingLevel(params);
         const effectiveTimeRdc = Math.min(99, params.researchTimeReduction + 2 * lvl);

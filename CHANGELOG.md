@@ -15,6 +15,12 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+### Fixed
+
+- LF costs: a row of the "all items - multiple levels" tab whose "from" equals its "to" no
+  longer charges a second of build time - it builds nothing, yet its time cell showed the
+  one-second minimum of a real build, and the subtotals added those phantom seconds up.
+
 ## [2026-12-11] - site entry 81
 
 ### Added
