@@ -11,10 +11,11 @@ $l = Intl::getTranslations($lang, 'lfcosts');
 
 // Life Form tech data (shared with the Production calculator).
 require_once __DIR__.'/lf-techdata.inc.php';
+require_once __DIR__ . '/LfEffectsDataException.php';
 $techData = $lfTechData;
 $lfResearchEffectsJson = file_get_contents(__DIR__.'/data/lf-research-effects.json');
 if ($lfResearchEffectsJson === false) {
-    throw new RuntimeException('Life form research effects data could not be read.');
+    throw new LfEffectsDataException('Life form research effects data could not be read.');
 }
 /** @var array<string, array<string, array{float, ?float}>> $lfResearchEffects */
 $lfResearchEffects = json_decode($lfResearchEffectsJson, true, 512, JSON_THROW_ON_ERROR);

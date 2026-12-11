@@ -168,9 +168,10 @@ class LfRenderer {
         }
 
         let hasAmplifier = false;
-        for (const wrapper of document.querySelectorAll('#lf-effects-inputs div[data-race]')) {
-            const match = Number(wrapper.getAttribute('data-race')) === race;
-            /** @type {HTMLElement} */ (wrapper).hidden = !match;
+        for (const element of document.querySelectorAll('#lf-effects-inputs div[data-race]')) {
+            const wrapper = /** @type {HTMLElement} */ (element);
+            const match = Number(wrapper.dataset.race) === race;
+            wrapper.hidden = !match;
             if (match) hasAmplifier = true;
         }
         const ampGroup = document.getElementById('lf-amp-group');
@@ -329,78 +330,111 @@ class LfRenderer {
         const raceName = selectEl('#race-selector').selectedOptions[0]?.text ?? '';
         setHtml('#lf-amp-total', `${this.opts.effectsText['amp-total']}: ×${numToLocal(Math.round((1 + amp) * 10000) / 10000)}`
             + (raceName === '' ? '' : ` (${raceName})`));
-        [0, 1, 2].forEach(tab => {
-            const tbl = document.getElementById(tab === 2 ? 'commons-table' : `table-${tab}-2`);
-            if (!(tbl instanceof HTMLTableElement)) return;
-            const rows = tabRows[tab];
-            tbl.dataset.effectsResearch = tab < 2 || rows.length ? 'yes' : 'no';
-            const tableRows = Array.from(tbl.rows);
-            tableRows.forEach((tr, index) => {
-                if (tr.classList.contains('lf-spacer')) {
-                    // Keep the separator a single empty row: it must not get an Effect
-                    // cell of its own (that would draw a seam), but its one cell has to
-                    // span the Effect column too while that column is shown.
-                    const stray = tr.querySelector('.lf-effect-cell');
-                    if (stray) stray.remove();
-                    let cols = 0;
-                    for (const c of (tableRows[0] ? tableRows[0].cells : [])) {
-                        if (getComputedStyle(c).display !== 'none') cols++;
-                    }
-                    if (cols && tr.cells[0]) tr.cells[0].colSpan = cols;
-                    return;
-                }
-                let cell = tr.querySelector('.lf-effect-cell');
-                if (!cell) {
-                    cell = document.createElement(index === 0 ? 'th' : 'td');
-                    cell.className = 'lf-effect-cell text-center';
-                    tr.appendChild(cell);
-                }
-                cell.textContent = index === 0 ? this.opts.effectsText.col : '';
-                const model = tab === 2
-                    ? (index > 0 && index < tableRows.length - 5 && rows[0]
-                        ? { ...rows[0], levelFrom: Number(tr.cells[0].textContent), levelTo: Number(tr.cells[0].textContent) } : null)
-                    : rows.find(row => row.id === Number(tr.cells[0].textContent));
-                if (model) this._renderEffectCell(cell, model, amp, tab === 1);
-            });
-            const summary = document.getElementById(`lf-effects-summary-${tab}`);
-            if (!summary) return;
-            summary.hidden = !on || !rows.length;
-            summary.replaceChildren();
-            if (!rows.length) return;
-            const title = document.createElement('h3');
-            title.className = 'h6';
-            title.textContent = this.opts.effectsText['summary-title'];
-            summary.appendChild(title);
-            const summaryTable = document.createElement('table');
-            summaryTable.className = 'lined';
-            const header = summaryTable.insertRow();
-            for (const key of (tab === 0 ? ['col', 'base', 'now'] : ['col', 'base', 'now', 'after', 'delta'])) {
-                const th = document.createElement('th');
-                th.textContent = this.opts.effectsText[key];
-                header.appendChild(th);
-            }
-            for (const cat of lfResearchEffects(rows, amp, this.opts.lfEffects).categories) {
-                const tr = summaryTable.insertRow();
-                tr.dataset.effectCategory = cat.cat;
-                tr.insertCell().textContent = this.opts.effectsCategories[cat.cat];
-                const base = tr.insertCell();
-                base.textContent = this._effectPct(cat.baseFrom, cat.direction)
-                    + (tab === 0 ? '' : ` → ${this._effectPct(cat.baseTo, cat.direction)}`);
-                if (cat.cat === 'astro-time') base.title = this.opts.effectsText['astro-hint'];
-                const now = tr.insertCell();
-                now.textContent = this._effectPct(cat.now, cat.direction) + (cat.targetFrom > (cat.cap ?? Infinity) ? ' *' : '');
-                if (tab !== 0) {
-                    tr.insertCell().textContent = this._effectPct(cat.after, cat.direction)
-                        + (cat.targetTo > (cat.cap ?? Infinity) ? ' *' : '');
-                    tr.insertCell().textContent = this._effectPct(cat.after - cat.now, cat.direction);
-                }
-                if (cat.capped) {
-                    tr.classList.add('lf-effect-capped');
-                    tr.title = `${this.opts.effectsText['capped-hint']}: ${numToLocal(cat.cap ?? 0)}%`;
-                }
-            }
-            summary.appendChild(summaryTable);
-        });
+        [0, 1, 2].forEach(tab => this._renderEffectsTab(tab, amp, tabRows[tab], on));
+    }
+
+    /** The Effect column and the category summary of one tab. */
+    _renderEffectsTab(tab, amp, rows, on) {
+        const tbl = document.getElementById(tab === 2 ? 'commons-table' : `table-${tab}-2`);
+        if (!(tbl instanceof HTMLTableElement)) return;
+        tbl.dataset.effectsResearch = tab < 2 || rows.length ? 'yes' : 'no';
+        const tableRows = Array.from(tbl.rows);
+        tableRows.forEach((tr, index) => this._renderEffectRow(tr, index, tableRows, tab, rows, amp));
+        this._renderEffectSummary(tab, rows, amp, on);
+    }
+
+    /** One row's Effect cell: the header caption, a spacer's span, or the techs. */
+    _renderEffectRow(tr, index, tableRows, tab, rows, amp) {
+        if (tr.classList.contains('lf-spacer')) {
+            this._refitSpacerRow(tr, tableRows);
+            return;
+        }
+        let cell = tr.querySelector('.lf-effect-cell');
+        if (!cell) {
+            cell = document.createElement(index === 0 ? 'th' : 'td');
+            cell.className = 'lf-effect-cell text-center';
+            tr.appendChild(cell);
+        }
+        cell.textContent = index === 0 ? this.opts.effectsText.col : '';
+        const model = tab === 2
+            ? this._rangeRowModel(tr, index, tableRows, rows)
+            : rows.find(row => row.id === Number(tr.cells[0].textContent));
+        if (model) this._renderEffectCell(cell, model, amp, tab === 1);
+    }
+
+    /**
+     * Keep the separator a single empty row: it must not get an Effect cell of
+     * its own (that would draw a seam), but its one cell has to span the Effect
+     * column too while that column is shown.
+     */
+    _refitSpacerRow(tr, tableRows) {
+        const stray = tr.querySelector('.lf-effect-cell');
+        if (stray) stray.remove();
+        let cols = 0;
+        for (const c of (tableRows[0] ? tableRows[0].cells : [])) {
+            if (getComputedStyle(c).display !== 'none') cols++;
+        }
+        if (cols && tr.cells[0]) tr.cells[0].colSpan = cols;
+    }
+
+    /**
+     * A range-tab row takes its model from the one research the tab shows, the
+     * level from the row itself; the footers below the levels have none.
+     */
+    _rangeRowModel(tr, index, tableRows, rows) {
+        if (index <= 0 || index >= tableRows.length - 5 || !rows[0]) return null;
+        const level = Number(tr.cells[0].textContent);
+        return { ...rows[0], levelFrom: level, levelTo: level };
+    }
+    /** The category summary of one tab; hidden while the mode is off or nothing is listed. */
+    _renderEffectSummary(tab, rows, amp, on) {
+        const summary = document.getElementById(`lf-effects-summary-${tab}`);
+        if (!summary) return;
+        summary.hidden = !on || !rows.length;
+        summary.replaceChildren();
+        if (!rows.length) return;
+        const title = document.createElement('h3');
+        title.className = 'h6';
+        title.textContent = this.opts.effectsText['summary-title'];
+        summary.appendChild(title);
+        const summaryTable = document.createElement('table');
+        summaryTable.className = 'lined';
+        const header = summaryTable.insertRow();
+        for (const key of (tab === 0 ? ['col', 'base', 'now'] : ['col', 'base', 'now', 'after', 'delta'])) {
+            const th = document.createElement('th');
+            th.textContent = this.opts.effectsText[key];
+            header.appendChild(th);
+        }
+        for (const cat of lfResearchEffects(rows, amp, this.opts.lfEffects).categories) {
+            this._appendCategoryRow(summaryTable, cat, tab);
+        }
+        summary.appendChild(summaryTable);
+    }
+
+    /** One category's summary line: the contributions over the range and the cap marks. */
+    _appendCategoryRow(summaryTable, cat, tab) {
+        const tr = summaryTable.insertRow();
+        tr.dataset.effectCategory = cat.cat;
+        tr.insertCell().textContent = this.opts.effectsCategories[cat.cat];
+        const base = tr.insertCell();
+        base.textContent = this._effectPct(cat.baseFrom, cat.direction)
+            + (tab === 0 ? '' : ` → ${this._effectPct(cat.baseTo, cat.direction)}`);
+        if (cat.cat === 'astro-time') base.title = this.opts.effectsText['astro-hint'];
+        const now = tr.insertCell();
+        now.textContent = this._effectPct(cat.now, cat.direction) + this._capMark(cat, cat.targetFrom);
+        if (tab !== 0) {
+            tr.insertCell().textContent = this._effectPct(cat.after, cat.direction) + this._capMark(cat, cat.targetTo);
+            tr.insertCell().textContent = this._effectPct(cat.after - cat.now, cat.direction);
+        }
+        if (cat.capped) {
+            tr.classList.add('lf-effect-capped');
+            tr.title = `${this.opts.effectsText['capped-hint']}: ${numToLocal(cat.cap ?? 0)}%`;
+        }
+    }
+
+    /** The mark of a contribution the cap cut before it reached the shown value. */
+    _capMark(cat, target) {
+        return target > (cat.cap ?? Infinity) ? ' *' : '';
     }
 
     _renderEffectCell(cell, row, amp, range) {
