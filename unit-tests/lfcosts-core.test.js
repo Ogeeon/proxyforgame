@@ -312,3 +312,78 @@ describe('LF Costs Calculator - transports for a whole race, levels 1 to 2', () 
         });
     }
 });
+
+
+const assert = require('node:assert/strict');
+const { readWwwJson } = require('../mcp/lib/browser-scripts');
+const effects = readWwwJson('ogame/calc/data/lf-research-effects.json');
+const { computeLfAmp, lfResearchEffects, LF_EFFECT_CATEGORIES } = load(
+    ['ogame/calc/js/lfcosts-core.js'], ['computeLfAmp', 'lfResearchEffects', 'LF_EFFECT_CATEGORIES']);
+
+describe('Life form research effects', () => {
+    it('uses the settled race, additive components and independent building caps', () => {
+        assert.equal(computeLfAmp(1, 50, { metropolis: 10, hpt: 100 }), 0.1);
+        assert.equal(computeLfAmp(3, 50, { hpt: 10, cmp: 10 }), 0.12);
+        assert.equal(computeLfAmp(2, 50, { metropolis: 100 }), 0.05);
+        assert.equal(computeLfAmp(4, 50, { cmp: 100 }), 0.05);
+        assert.equal(computeLfAmp(1, 200, { metropolis: 300 }), 1.1);
+        assert.equal(computeLfAmp(3, 100, { hpt: 1000, cmp: 1000 }), 4.1);
+    });
+    it('sums the Rocktal example from the row levels', () => {
+        const out = lfResearchEffects([
+            { id: 2101, levelFrom: 10, levelTo: 12 }, { id: 2106, levelFrom: 12, levelTo: 14 },
+        ], 0.05, effects).categories[0];
+        assert.equal(out.baseFrom, 5.5);
+        assert.equal(out.now, 5.775);
+        assert.equal(out.after, 6.825);
+    });
+    it('keeps dual effects and applies caps after amplification', () => {
+        const out = lfResearchEffects([{ id: 2113, levelFrom: 450, levelTo: 600 }], 0.5, effects).categories;
+        assert.equal(out.length, 2);
+        assert.equal(out[0].baseFrom, 45);
+        assert.equal(out[0].contributionFrom, 67.5);
+        assert.equal(out[0].now, 50);
+        assert.equal(out[0].capped, true);
+        assert.equal(out[1].now, 67.5);
+    });
+    it('distinguishes raw Astro contribution from the effective shared target', () => {
+        const out = lfResearchEffects([
+            { id: 1117, levelFrom: 400, levelTo: 450 }, { id: 1118, levelFrom: 10, levelTo: 100 },
+        ], 0.1, effects).categories;
+        const general = out.find(c => c.cat === 'research-time');
+        const astro = out.find(c => c.cat === 'astro-time');
+        assert.ok(Math.abs(general.now - 88) < 1e-10);
+        assert.equal(astro.baseFrom, 3);
+        assert.ok(Math.abs(astro.now - 91.3) < 1e-10);
+        assert.equal(astro.after, 99);
+        assert.equal(astro.capped, true);
+    });
+    it('general research also affects Astro without a Supercomputer, and empty rows stay empty', () => {
+        const out = lfResearchEffects([{ id: 1106, levelFrom: 0, levelTo: 10 }], 0, effects).categories;
+        assert.equal(out.find(c => c.cat === 'astro-time').after, 1);
+        assert.equal(lfResearchEffects([], 0, effects).categories.length, 0);
+    });
+    it('covers exactly the 72 researches and has valid metadata, rates and caps', () => {
+        const techs = readWwwJson('ogame/calc/data/lf-techs.json');
+        assert.deepEqual(Object.keys(effects), Object.keys(techs).filter(id => techs[id][1] === 2));
+        for (const entries of Object.values(effects)) {
+            for (const [cat, [rate, cap]] of Object.entries(entries)) {
+                assert.ok(LF_EFFECT_CATEGORIES[cat], cat);
+                assert.ok(Number.isFinite(rate) && rate > 0);
+                assert.equal(LF_EFFECT_CATEGORIES[cat].cap, cap);
+            }
+        }
+        const source = JSON.parse(require('node:fs').readFileSync(
+            require('node:path').join(__dirname, 'fixtures/lfmaster-research-effects.json'), 'utf8')).effects;
+        for (const [id, entries] of Object.entries(effects)) assert.deepEqual(Object.values(entries), source[id]);
+        assert.equal(effects[1118]['astro-time'][0], 0.3);
+    });
+    it('matches every overlapping production rate, expanding allprod', () => {
+        const production = readWwwJson('ogame/calc/data/lf-research-bonuses.json');
+        for (const [id, cats] of Object.entries(production)) {
+            for (const [cat, [rate]] of Object.entries(cats)) {
+                assert.equal((effects[id][cat] || effects[id].allprod)[0], rate, `${id}.${cat}`);
+            }
+        }
+    });
+});

@@ -145,7 +145,7 @@ describe('MCP protocol', () => {
     it('lists every tool as read-only', async () => {
         const { tools } = (await rpc(protocol, { jsonrpc: '2.0', id: 3, method: 'tools/list' })).result;
         expect(tools.map((t) => t.name)).toEqual([
-            'ogame_import_account', 'ogame_flight', 'ogame_build_cost', 'ogame_lifeform_cost', 'ogame_build_queue', 'ogame_production',
+            'ogame_import_account', 'ogame_flight', 'ogame_build_cost', 'ogame_lifeform_cost', 'ogame_lifeform_effects', 'ogame_build_queue', 'ogame_production',
             'ogame_expedition', 'ogame_moon_destruction', 'ogame_moon_creation', 'ogame_phalanx',
             'ogame_graviton', 'ogame_terraformer', 'ogame_trade', 'ogame_scrap',
         ]);
@@ -1669,7 +1669,7 @@ describe('MCP tool ogame_import_account', () => {
 
     it('maps every value onto an argument the named tools take', () => {
         const maps = [...ACCOUNT_MAP, ...PLANET_MAP, ...BODY_MAP, ...[0, 1, 2, 3, 4].flatMap(lfBuildingFields),
-            { path: 'planetRace', tools: ['ogame_lifeform_cost'] }, { path: 'position', tools: ['ogame_production'] }];
+            { path: 'planetRace', tools: ['ogame_lifeform_cost', 'ogame_lifeform_effects'] }, { path: 'position', tools: ['ogame_production'] }];
         const missing = [];
         for (const field of maps) {
             for (const name of field.tools) {
@@ -1826,5 +1826,35 @@ describe('MCP tool ogame_import_account', () => {
         expect((await importAccount({ export: { planets: {} } })).content[0].text).toContain('needs playerId and planets');
         const other = await importAccount({ export: LARGE, universe: { country: 'de', number: 1 } });
         expect(other.content[0].text).toContain('from en-152, not de-1');
+    });
+});
+
+
+describe('MCP tool ogame_lifeform_effects', () => {
+    it('handles empty defaults and resolves research IDs, keys and English names', async () => {
+        const empty = await call(protocolWith(), 'ogame_lifeform_effects', {});
+        expect(empty.structuredContent.categories.length).toBe(0);
+        const out = await call(protocolWith(), 'ogame_lifeform_effects', {
+            planetRace: 'rocktal', raceLevel: 50,
+            rows: [{ id: 'Volcanic Batteries', level: 10 }, { id: 2106, levelFrom: 12, levelTo: 14 }],
+        });
+        expect(out.structuredContent.categories[0].now).toBe(5.775);
+        const dual = await call(protocolWith(), 'ogame_lifeform_effects', { rows: [{ id: 'ion-crystal-modules', level: 10 }] });
+        expect(dual.structuredContent.categories.length).toBe(2);
+    });
+    it('rejects invalid race, buildings, IDs and levels', async () => {
+        for (const args of [
+            { planetRace: 'invalid' }, { raceLevel: 101 }, { rows: [{ id: 1001 }] },
+            { rows: [{ id: 9999 }] }, { rows: [{ id: 2101, level: -1 }] },
+            { rows: [{ id: 2101, level: 1.5 }] }, { rows: [{ id: 2101, level: 1, levelFrom: 2 }] },
+            { rows: [{ id: {} }] }, { ampBldLevels: { cmp: -1 } },
+        ]) expect((await call(protocolWith(), 'ogame_lifeform_effects', args)).isError).toBe(true);
+    });
+    it('uses the same shared cap semantics as the page', async () => {
+        const out = await call(protocolWith(), 'ogame_lifeform_effects', {
+            rows: [{ id: 1117, level: 400 }, { id: 1118, level: 100 }],
+        });
+        expect(out.structuredContent.categories.find(c => c.cat === 'research-time').now).toBe(80);
+        expect(out.structuredContent.categories.find(c => c.cat === 'astro-time').now).toBe(99);
     });
 });

@@ -93,6 +93,12 @@
       options.dialogAttentionLabel = <?= json_encode($l['dialog-attention']) ?>;
       options.energyCostToBuildLabel = <?= json_encode($l['energy-cost-to-build']) ?>;
 
+      options.lfEffects = <?= json_encode($lfResearchEffects) ?>;
+      options.effectsText = <?= json_encode(array_combine(
+        ['toggle', 'col', 'race-level', 'race-level-hint', 'amp-group', 'amp-total', 'summary-title', 'base', 'now', 'after', 'delta', 'capped-hint', 'rate', 'astro-hint'],
+        array_map(fn($key) => $l['lf-effects-'.$key], ['toggle', 'col', 'race-level', 'race-level-hint', 'amp-group', 'amp-total', 'summary-title', 'base', 'now', 'after', 'delta', 'capped-hint', 'rate', 'astro-hint'])
+      )) ?>;
+      options.effectsCategories = <?= json_encode($lfEffectCategoryLabels) ?>;
       options.techCosts = {
               <?php $first = true; ?>
               <?php foreach ($techData as $id => $tech): ?>
@@ -236,6 +242,34 @@
               <label for="hyper-tech-level"><?= $l['hyper-tech'] ?></label>
               <input id="hyper-tech-level" type="text" name="hyper-tech-level" class="form-control form-control-sm level-input" value="0">
             </div>
+          </div>
+          <div class="form-check">
+            <input id="lf-effects-toggle" class="form-check-input" type="checkbox">
+            <label class="form-check-label" for="lf-effects-toggle"><?= $l['lf-effects-toggle'] ?></label>
+          </div>
+          <div id="lf-effects-inputs" class="lf-effects-only">
+            <div class="d-flex align-items-center gap-2 my-1">
+              <label for="lf-race-level" title="<?= htmlspecialchars($l['lf-effects-race-level-hint'], ENT_QUOTES) ?>"><?= $l['lf-effects-race-level'] ?></label>
+              <input id="lf-race-level" type="text" class="form-control form-control-sm level-input" value="0">
+            </div>
+            <div id="lf-amp-group" hidden>
+              <div><?= $l['lf-effects-amp-group'] ?></div>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <div data-race="1" hidden>
+                  <label for="metropolis-level"><?= $l['metropolis'] ?></label>
+                  <input id="metropolis-level" type="text" class="form-control form-control-sm level-input" value="0">
+                </div>
+                <div data-race="3" hidden>
+                  <label for="hpt-level"><?= $l['high-perf-transf'] ?></label>
+                  <input id="hpt-level" type="text" class="form-control form-control-sm level-input" value="0">
+                </div>
+                <div data-race="3" hidden>
+                  <label for="cmp-level"><?= $l['chip-mass-prod'] ?></label>
+                  <input id="cmp-level" type="text" class="form-control form-control-sm level-input" value="0">
+                </div>
+              </div>
+            </div>
+            <div id="lf-amp-total" aria-live="polite"></div>
           </div>
         </div>
         <!-- Lifeforms tab: race, megalith, mrc, cargo capacity increase -->
@@ -411,7 +445,7 @@
                     <?php endif; ?>
                     <td class="border-n border-s border-e text-center"><b>0</b></td>
                   </tr>
-                  <tr><td colspan="10" style="height: 5px">&nbsp;</td></tr>
+                  <tr class="lf-spacer"><td colspan="10" style="height: 5px">&nbsp;</td></tr>
                   <tr>
                     <td style="display: none;">gt</td>
                     <td colspan="<?= ($i == 1)?'3':'2' ?>" class="border-n border-w"><?=$l['grand-total']?></td>
@@ -456,6 +490,7 @@
                   </tr>
                 </table>
               </div>
+              <?php if ($j == 2): ?><div id="lf-effects-summary-<?=$i?>" class="lf-effects-summary p-2" hidden></div><?php endif; ?>
             </div>
             <?php endforeach; ?>
           </div> <!-- End inner tab-content -->
@@ -466,14 +501,14 @@
                 <optgroup label="<?=$l['buildings']?>">
                 <?php $techs = getTechsByType(1);?>
                 <?php foreach ($techs as $tech) :?>
-                  <option value="<?=$tech?>" <?= ($tech==1)?'selected="selected"':'' ?>><?=$l[$techData[$tech][0]]?></option>
+                  <option value="<?=$tech?>" <?= ((int) $tech === 1)?'selected="selected"':'' ?>><?=$l[$techData[$tech][0]]?></option>
                 <?php endforeach; ?>
                 </optgroup>
                 <?php $researchTechs = getTechsByType(2);?>
                 <?php for ($r = 1; $r <= 4; $r++):?>
                 <optgroup label="<?=$l['researches']?> (<?=$l['race-'.$r]?>)">
                 <?php foreach ($researchTechs as $tech) :?>
-                  <?php if (floor($tech / 1000) == $r): ?>
+                  <?php if (intdiv((int) $tech, 1000) === $r): ?>
                   <option value="<?=$tech?>"><?=$l[$techData[$tech][0]]?></option>
                   <?php endif; ?>
                 <?php endforeach; ?>
@@ -496,7 +531,7 @@
                   <th><?=$l[$colName]?></th>
                 <?php endforeach; ?>
                 </tr>
-                <tr>
+                <tr class="lf-spacer">
                   <td colspan="7">&nbsp;</td>
                 </tr>
                 <tr class="<?= ($row % 2) === 1 ? 'odd' : 'even' ?>">
@@ -533,6 +568,7 @@
               </table>
             </div>
           </div>
+          <div id="lf-effects-summary-2" class="lf-effects-summary p-2" hidden></div>
         <?php endif;?>
         </div>
       <?php endfor; ?>

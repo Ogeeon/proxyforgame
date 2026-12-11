@@ -533,3 +533,104 @@ test.describe('LF Costs Calculator - MCP tools', () => {
         ]);
     });
 });
+
+
+test.describe('Life form research effects', () => {
+    test.beforeEach(async ({ context, page }) => {
+        await context.addInitScript(() => localStorage.setItem('lastChange', 'key-value;true,value;99999'));
+        await page.goto('/lfcosts');
+    });
+
+    async function enableEffects(page) {
+        await page.locator('#param-researches-tab').click();
+        await page.locator('#lf-effects-toggle').check();
+    }
+
+    async function addResearch(page, tab, id) {
+        await page.locator(`#research-race-dd-${tab}`).selectOption(String(Math.floor(id / 1000)));
+        await page.locator(`#research-select-${tab}`).selectOption(String(id));
+        await page.locator(`#research-add-btn-${tab}`).click();
+        const rows = page.locator(`#table-${tab}-2 tr[data-report-key]`);
+        return rows.nth(await rows.count() - 1);
+    }
+
+    test('toggle, single-level Rocktal energy example and row removal', async ({ page }) => {
+        await page.locator('#tabtag-0-2').click();
+        await expect(page.locator('#table-0-2 .lf-effect-cell').first()).toBeHidden();
+        await expect(page.locator('#lf-effects-summary-0')).toBeHidden();
+        await page.locator('#param-lifeforms-tab').click();
+        await page.locator('#race-selector').selectOption('2');
+        await enableEffects(page);
+        await page.locator('#lf-race-level').fill('50');
+        await page.locator('#lf-race-level').blur();
+        const first = await addResearch(page, 0, 2101);
+        await first.locator('input').fill('10');
+        const second = await addResearch(page, 0, 2106);
+        await second.locator('input').fill('12');
+        const energy = page.locator('#lf-effects-summary-0 tr[data-effect-category="energy"]');
+        await expect(energy).toContainText('+5.5%');
+        await expect(energy).toContainText('+5.78%');
+        await expect(energy.locator('td')).toHaveCount(3);
+        await expect(first.locator('.lf-effect-cell')).toContainText('+2.63%');
+        await second.locator('.research-remove-btn').click();
+        await expect(energy).toContainText('+2.63%');
+        await page.locator('#lf-effects-toggle').uncheck();
+        await expect(energy).toBeHidden();
+    });
+
+    test('race levels, amplifier wrappers, persistence and reset', async ({ page }) => {
+        await enableEffects(page);
+        await page.locator('#lf-race-level').fill('20');
+        await page.locator('#metropolis-level').fill('10');
+        await page.locator('#param-lifeforms-tab').click();
+        await page.locator('#race-selector').selectOption('3');
+        await page.locator('#param-researches-tab').click();
+        await expect(page.locator('#lf-race-level')).toHaveValue('0');
+        await expect(page.locator('#metropolis-level')).toBeHidden();
+        await expect(page.locator('#hpt-level')).toBeVisible();
+        await expect(page.locator('#cmp-level')).toBeVisible();
+        await page.locator('#lf-race-level').fill('50');
+        await page.locator('#hpt-level').fill('10');
+        await page.locator('#cmp-level').fill('10');
+        await expect(page.locator('#lf-amp-total')).toContainText('×1.12');
+        await page.reload();
+        await page.locator('#param-researches-tab').click();
+        await expect(page.locator('#lf-effects-toggle')).toBeChecked();
+        await expect(page.locator('#lf-race-level')).toHaveValue('50');
+        await expect(page.locator('#cmp-level')).toHaveValue('10');
+        await page.locator('#param-lifeforms-tab').click();
+        await page.locator('#race-selector').selectOption('1');
+        await page.locator('#param-researches-tab').click();
+        await expect(page.locator('#lf-race-level')).toHaveValue('20');
+        await expect(page.locator('#metropolis-level')).toHaveValue('10');
+        await page.locator('#reset').click();
+        await expect(page.locator('#lf-effects-toggle')).not.toBeChecked();
+        await expect(page.locator('#lf-race-level')).toHaveValue('0');
+    });
+
+    test('dual effects include zero, range summaries and third-tab research/building switching', async ({ page }) => {
+        await enableEffects(page);
+        await page.locator('#tabtag-1').click();
+        await page.locator('#tabtag-1-2').click();
+        const row = await addResearch(page, 1, 2113);
+        await expect(row.locator('.lf-effect-cell > div')).toHaveCount(2);
+        await expect(row.locator('.lf-effect-cell')).toContainText('−0% → −0%');
+        await row.locator('input').nth(0).fill('10');
+        await row.locator('input').nth(1).fill('12');
+        await expect(row.locator('.lf-effect-cell')).toContainText('−1% → −1.2%');
+        await expect(page.locator('#lf-effects-summary-1 tr[data-effect-category="crawler-eff"]')).toContainText('+0.2%');
+        await page.locator('#tabtag-2').click();
+        await page.locator('#tech-types-select').selectOption('2113');
+        await page.locator('#tab2-from-level').fill('10');
+        await page.locator('#tab2-to-level').fill('12');
+        await expect(page.locator('#commons-table tr').nth(1).locator('.lf-effect-cell > div')).toHaveCount(2);
+        await expect(page.locator('#commons-table tr').nth(1).locator('.lf-effect-cell')).toContainText('−1.1%');
+        await expect(page.locator('#lf-effects-summary-2')).toBeVisible();
+        await page.locator('#tech-types-select').selectOption('1001');
+        await expect(page.locator('#commons-table th.lf-effect-cell')).toBeHidden();
+        await expect(page.locator('#lf-effects-summary-2')).toBeHidden();
+        await page.locator('#tech-types-select').selectOption('2101');
+        await expect(page.locator('#commons-table th.lf-effect-cell')).toBeVisible();
+        await expect(page.locator('#lf-effects-summary-2')).toBeVisible();
+    });
+});

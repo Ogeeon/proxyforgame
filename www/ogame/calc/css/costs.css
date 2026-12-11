@@ -504,3 +504,22 @@ td.min {
     white-space: normal;
   }
 }
+
+/* Research effects keep the existing cost-cell indexes unchanged. */
+.lf-effect-cell {
+    white-space: nowrap;
+}
+
+[data-effects-research="no"] .lf-effect-cell,
+html:not([data-lf-effects="on"]) .lf-effect-cell,
+html:not([data-lf-effects="on"]) .lf-effects-only {
+    display: none;
+}
+
+.lf-effects-summary {
+    overflow-x: auto;
+}
+
+.lf-effect-capped {
+    font-weight: bold;
+}

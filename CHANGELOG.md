@@ -17,6 +17,9 @@ release section; it is the source of truth for the other eleven translations.
 
 ### Added
 
+- LF costs: optional research effects with race and building amplification, category summaries across
+  all three tabs, and the `ogame_lifeform_effects` MCP tool. <!-- site -->
+
 - Build: `make mail-move` moves messages of the feedback mailbox between Gmail labels - the
   mutating counterpart of the read-only `make mail`, and the only tool that changes the mailbox.
   Dry-run by default: it prints the exact plan (UIDs, dates, senders, subjects, source and

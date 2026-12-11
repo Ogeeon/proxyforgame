@@ -6,11 +6,25 @@ require_once '../../routes.inc.php';
 $currUrl = canonicalCalcPath('lfcosts');
 
 require_once '../../Intl.php';
+/** @var array<string, string> $l */
 $l = Intl::getTranslations($lang, 'lfcosts');
 
 // Life Form tech data (shared with the Production calculator).
 require_once __DIR__.'/lf-techdata.inc.php';
 $techData = $lfTechData;
+$lfResearchEffectsJson = file_get_contents(__DIR__.'/data/lf-research-effects.json');
+if ($lfResearchEffectsJson === false) {
+    throw new RuntimeException('Life form research effects data could not be read.');
+}
+/** @var array<string, array<string, array{float, ?float}>> $lfResearchEffects */
+$lfResearchEffects = json_decode($lfResearchEffectsJson, true, 512, JSON_THROW_ON_ERROR);
+$lfEffectCategoryLabels = [];
+foreach ($l as $key => $caption) {
+    if (!str_starts_with($key, 'lf-effect-cat-')) {
+        continue;
+    }
+    $lfEffectCategoryLabels[substr($key, strlen('lf-effect-cat-'))] = $caption;
+}
 
 $techTypes = array(1 => 'buildings', 2 => 'researches');
 $tabTitles = array('all-items-one-level', 'all-items-mult-levels', 'one-item-mult-levels');

@@ -94,3 +94,79 @@ class LfCalculator {
         });
     }
 }
+
+
+/** Explicit semantics for every research effect; percentages are positive magnitudes.
+ * @type {Record<string, {direction: number, cap: number|null, capGroup?: string}>}
+ */
+const LF_EFFECT_CATEGORIES = {};
+for (const cat of ['energy', 'met', 'cry', 'deu', 'allprod', 'civ-speed', 'civ-cargo', 'all-speed',
+    'fuel-recall', 'expo-res', 'expo-fleet', 'expo-dm', 'expo-speed', 'phalanx', 'den', 'crawler-eff',
+    'def-stats', 'class-collector', 'class-general', 'class-discoverer',
+    ...['lf', 'hf', 'cruiser', 'battleship', 'bc', 'bomber', 'destroyer', 'recycler', 'lc'].map(ship => `ship-${ship}`)]) {
+    LF_EFFECT_CATEGORIES[cat] = { direction: 1, cap: cat === 'fuel-recall' ? 90 : null };
+}
+for (const [cat, cap] of [['fuel', 30], ['expo-loss', 50], ['crawler-energy', 50], ['discovery-speed', null]]) {
+    LF_EFFECT_CATEGORIES[String(cat)] = { direction: -1, cap: /** @type {number|null} */ (cap) };
+}
+for (const cat of ['research-time', 'astro-time']) {
+    LF_EFFECT_CATEGORIES[cat] = { direction: -1, cap: 99, capGroup: 'research' };
+}
+for (const target of ['espionage', 'plasma', 'energy', 'weapons', 'shielding', 'armour', 'terraformer', 'silo', 'depot']) {
+    LF_EFFECT_CATEGORIES[`rdc-${target}-cost`] = { direction: -1, cap: 50 };
+    LF_EFFECT_CATEGORIES[`rdc-${target}-time`] = { direction: -1, cap: 99 };
+}
+
+/** Planet amplifier fraction; each capped building is capped independently.
+ * @param {number} race
+ * @param {number} raceLevel
+ * @param {{metropolis?: number, hpt?: number, cmp?: number}} ampBldLevels
+ * @returns {number}
+ */
+function computeLfAmp(race, raceLevel, ampBldLevels = {}) {
+    const level = Math.min(100, Math.max(0, raceLevel));
+    let amp = 0.001 * level;
+    if (race === 1) amp += Math.min(1, 0.005 * Math.max(0, ampBldLevels.metropolis || 0));
+    if (race === 3) {
+        amp += 0.003 * Math.max(0, ampBldLevels.hpt || 0);
+        amp += Math.min(1, 0.004 * Math.max(0, ampBldLevels.cmp || 0));
+    }
+    return amp;
+}
+
+/** Raw category contributions and effective target reductions, in percent.
+ * Caps after amplification and the shared Astrophysics pool are assumptions
+ * awaiting comparison with in-game capped values. Astro base values remain its
+ * own contribution; targetFrom/To include general research without double counting.
+ * @param {Array<{id: number, levelFrom: number, levelTo: number}>} rows
+ * @param {number} amp
+ * @param {Record<string, Record<string, [number, number|null]>>} effectsData
+ */
+function lfResearchEffects(rows, amp, effectsData) {
+    /** @type {Map<string, {baseFrom: number, baseTo: number}>} */
+    const sums = new Map();
+    for (const row of rows) {
+        for (const [cat, [rate]] of Object.entries(effectsData[row.id] || {})) {
+            const sum = sums.get(cat) || { baseFrom: 0, baseTo: 0 };
+            sum.baseFrom += rate * row.levelFrom;
+            sum.baseTo += rate * row.levelTo;
+            sums.set(cat, sum);
+        }
+    }
+    // Astrophysics benefits from general reductions even with no Supercomputer.
+    if (sums.has('research-time') && !sums.has('astro-time')) sums.set('astro-time', { baseFrom: 0, baseTo: 0 });
+    const categories = [...sums].map(([cat, { baseFrom, baseTo }]) => {
+        const meta = LF_EFFECT_CATEGORIES[cat];
+        const general = cat === 'astro-time' ? sums.get('research-time') : undefined;
+        const contributionFrom = baseFrom * (1 + amp);
+        const contributionTo = baseTo * (1 + amp);
+        const targetFrom = contributionFrom + (general?.baseFrom || 0) * (1 + amp);
+        const targetTo = contributionTo + (general?.baseTo || 0) * (1 + amp);
+        const cap = meta.cap ?? Infinity;
+        return { cat, baseFrom, baseTo, contributionFrom, contributionTo, targetFrom, targetTo,
+            now: Math.min(cap, targetFrom), after: Math.min(cap, targetTo),
+            capped: targetFrom > cap || targetTo > cap, cap: meta.cap,
+            direction: meta.direction, capGroup: meta.capGroup };
+    });
+    return { categories };
+}

@@ -167,6 +167,15 @@ class LfRenderer {
             }
         }
 
+        let hasAmplifier = false;
+        for (const wrapper of document.querySelectorAll('#lf-effects-inputs div[data-race]')) {
+            const match = Number(wrapper.getAttribute('data-race')) === race;
+            /** @type {HTMLElement} */ (wrapper).hidden = !match;
+            if (match) hasAmplifier = true;
+        }
+        const ampGroup = document.getElementById('lf-amp-group');
+        if (ampGroup) /** @type {HTMLElement} */ (ampGroup).hidden = !hasAmplifier;
+
         const raceWrappers = {
             1: ['research-centre-level-wrap'],
             2: ['rune-tech-level-wrap', 'megalith-level-wrap', 'mrc-level-wrap'],
@@ -291,6 +300,100 @@ class LfRenderer {
         rows[totalsRow + 2].children[3].innerHTML = '<b>0</b>';
         this._setCellHtml(rows[totalsRow + 3].children[1], '0 <abbr data-bs-toggle="tooltip" title="' + this.opts.scFull + '">' + this.opts.scShort + '</abbr>');
         this._setCellHtml(rows[totalsRow + 3].children[2], '0 <abbr data-bs-toggle="tooltip" title="' + this.opts.lcFull + '">' + this.opts.lcShort + '</abbr>');
+    }
+
+    /** Uncapped per-row contributions; category caps are applied only in summaries. */
+    renderEffects(on, amp, tabRows) {
+        document.documentElement.dataset.lfEffects = on ? 'on' : 'off';
+        setHtml('#lf-amp-total', `${this.opts.effectsText['amp-total']}: ×${numToLocal(Math.round((1 + amp) * 10000) / 10000)}`);
+        [0, 1, 2].forEach(tab => {
+            const tbl = document.getElementById(tab === 2 ? 'commons-table' : `table-${tab}-2`);
+            if (!(tbl instanceof HTMLTableElement)) return;
+            const rows = tabRows[tab];
+            tbl.dataset.effectsResearch = tab < 2 || rows.length ? 'yes' : 'no';
+            const tableRows = Array.from(tbl.rows);
+            tableRows.forEach((tr, index) => {
+                if (tr.classList.contains('lf-spacer')) {
+                    // Keep the separator a single empty row: it must not get an Effect
+                    // cell of its own (that would draw a seam), but its one cell has to
+                    // span the Effect column too while that column is shown.
+                    const stray = tr.querySelector('.lf-effect-cell');
+                    if (stray) stray.remove();
+                    let cols = 0;
+                    for (const c of (tableRows[0] ? tableRows[0].cells : [])) {
+                        if (getComputedStyle(c).display !== 'none') cols++;
+                    }
+                    if (cols && tr.cells[0]) tr.cells[0].colSpan = cols;
+                    return;
+                }
+                let cell = tr.querySelector('.lf-effect-cell');
+                if (!cell) {
+                    cell = document.createElement(index === 0 ? 'th' : 'td');
+                    cell.className = 'lf-effect-cell text-center';
+                    tr.appendChild(cell);
+                }
+                cell.textContent = index === 0 ? this.opts.effectsText.col : '';
+                const model = tab === 2
+                    ? (index > 0 && index < tableRows.length - 5 && rows[0]
+                        ? { ...rows[0], levelFrom: Number(tr.cells[0].textContent), levelTo: Number(tr.cells[0].textContent) } : null)
+                    : rows.find(row => row.id === Number(tr.cells[0].textContent));
+                if (model) this._renderEffectCell(cell, model, amp, tab === 1);
+            });
+            const summary = document.getElementById(`lf-effects-summary-${tab}`);
+            if (!summary) return;
+            summary.hidden = !on || !rows.length;
+            summary.replaceChildren();
+            if (!rows.length) return;
+            const title = document.createElement('h3');
+            title.className = 'h6';
+            title.textContent = this.opts.effectsText['summary-title'];
+            summary.appendChild(title);
+            const summaryTable = document.createElement('table');
+            summaryTable.className = 'lined';
+            const header = summaryTable.insertRow();
+            for (const key of (tab === 0 ? ['col', 'base', 'now'] : ['col', 'base', 'now', 'after', 'delta'])) {
+                const th = document.createElement('th');
+                th.textContent = this.opts.effectsText[key];
+                header.appendChild(th);
+            }
+            for (const cat of lfResearchEffects(rows, amp, this.opts.lfEffects).categories) {
+                const tr = summaryTable.insertRow();
+                tr.dataset.effectCategory = cat.cat;
+                tr.insertCell().textContent = this.opts.effectsCategories[cat.cat];
+                const base = tr.insertCell();
+                base.textContent = this._effectPct(cat.baseFrom, cat.direction)
+                    + (tab === 0 ? '' : ` → ${this._effectPct(cat.baseTo, cat.direction)}`);
+                if (cat.cat === 'astro-time') base.title = this.opts.effectsText['astro-hint'];
+                const now = tr.insertCell();
+                now.textContent = this._effectPct(cat.now, cat.direction) + (cat.targetFrom > (cat.cap ?? Infinity) ? ' *' : '');
+                if (tab !== 0) {
+                    tr.insertCell().textContent = this._effectPct(cat.after, cat.direction)
+                        + (cat.targetTo > (cat.cap ?? Infinity) ? ' *' : '');
+                    tr.insertCell().textContent = this._effectPct(cat.after - cat.now, cat.direction);
+                }
+                if (cat.capped) {
+                    tr.classList.add('lf-effect-capped');
+                    tr.title = `${this.opts.effectsText['capped-hint']}: ${numToLocal(cat.cap ?? 0)}%`;
+                }
+            }
+            summary.appendChild(summaryTable);
+        });
+    }
+
+    _renderEffectCell(cell, row, amp, range) {
+        for (const [cat, [rate]] of Object.entries(this.opts.lfEffects[row.id] || {})) {
+            const line = document.createElement('div');
+            const direction = LF_EFFECT_CATEGORIES[cat].direction;
+            line.textContent = `${this._effectPct(rate, direction)}: ${this._effectPct(rate * row.levelFrom * (1 + amp), direction)}`
+                + (range ? ` → ${this._effectPct(rate * row.levelTo * (1 + amp), direction)}` : '');
+            line.title = `${this.opts.effectsCategories[cat]}: ${this._effectPct(rate, direction)} ${this.opts.effectsText.rate}`;
+            cell.appendChild(line);
+        }
+    }
+
+    _effectPct(value, direction) {
+        const signed = value * direction;
+        return `${signed < 0 || (value === 0 && direction < 0) ? '−' : '+'}${numToLocal(Math.round(Math.abs(signed) * 100) / 100)}%`;
     }
 
     // -------------------------------------------------------------------------

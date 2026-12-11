@@ -5,6 +5,7 @@
 // calculator, three for the moon calculator's three panels.
 
 const { createBuildCostTool } = require('./build-cost');
+const { createLifeformEffectsTool } = require('./lifeform-effects');
 const { createLifeformCostTool } = require('./lifeform-cost');
 const { createBuildQueueTool } = require('./build-queue');
 const { createProductionTool } = require('./production');
@@ -27,6 +28,7 @@ function createTools(deps) {
         createFlightTool(deps),
         createBuildCostTool(deps),
         createLifeformCostTool(deps),
+        createLifeformEffectsTool(),
         createBuildQueueTool(deps),
         createProductionTool(deps),
         createExpeditionTool(deps),

@@ -17,6 +17,7 @@ Why it is built this way - Node, no dependencies, one process behind Apache:
 | `ogame_flight` | flight | Distance, one-way duration and deuterium at each speed step, cargo capacity | `flight-core.js` |
 | `ogame_build_cost` | costs | Metal, crystal, deuterium, energy, time, points, DM to halve, cargo ships - for a building or research range, or a number of ships or defences; the effect at the target level of a Control Centre component | `costs-core.js`, `ogame-costs.js`, `data/costs-techs.json` |
 | `ogame_lifeform_cost` | lfcosts | The same for a life form building or research, with the Megalith, MRC and research-building reductions | `lfcosts-core.js`, `ogame-lifeform.js`, `data/lf-techs.json` |
+| `ogame_lifeform_effects` | lfcosts | Raw and amplified research contributions, per-category caps and the shared Astrophysics pool | `lfcosts-core.js`, `data/lf-research-effects.json` |
 | `ogame_build_queue` | queue | Each step of a build/demolish queue on a planet or moon, timed at the factory levels the steps before it reached; fields used | `QueueCalculator.simulate()` in `queue-core.js` |
 | `ogame_production` | production | One planet's hourly and daily output, energy balance and where each part comes from | `production-core.js`, `ogame-production.js`, `data/lf-building-bonuses.json` |
 | `ogame_expedition` | expeditions | Maximum resource, dark matter and ship finds of a fleet, and whether it can carry a top find | `expeditions-core.js`, `data/expedition-top-tiers.json` |
@@ -28,13 +29,31 @@ Why it is built this way - Node, no dependencies, one process behind Apache:
 | `ogame_trade` | trade | What resources buy at given rates - one for one, one for a mix, two for one - and the cargo ships | `trade-core.js` |
 | `ogame_scrap` | scrap | What the Scrap Merchant pays for ships, defences and missiles at a rate: full cost and return per resource, points lost, cargo ships with hyperspace technology, class and life form cargo bonuses; with `sellTiming`, whether to sell each flying ship now or fleet-save it until the merchant's event | `scrap-core.js`, `scrap-fleetsave.js`, `flight-core.js`, `data/costs-techs.json` |
 
+`ogame_lifeform_effects` takes `planetRace` (`humans`, `rocktal`, `mechas`, `kaelesh`),
+`raceLevel` (0–100), `ampBldLevels` (`metropolis`, `hpt`, `cmp`) and up to 72 research `rows`.
+A row's `id` is a numeric site ID, key or English name; `levelFrom` (or its alias `level`)
+defaults to zero and `levelTo` defaults to the starting level. Levels are integers from 0 to
+10,000; empty rows return no categories. Amplifier buildings of other races are ignored.
+Each category returns raw `baseFrom`/`baseTo`, uncapped amplified `contributionFrom`/`contributionTo`,
+effective target values before caps (`targetFrom`/`targetTo`), and capped `now`/`after`, plus
+its direction and cap metadata. Astrophysics includes general research reductions in its target;
+its raw contribution remains separate. These targets overlap and must not be summed.
+
+The effects data was checked against all 72 researches in LFMaster_Global.xlsx's
+**PTS LF values (current)** sheet (SHA-256
+`1DBB77B693944428CC23A90068D7EE8B32248B0FD01A2C0723383E1399E3F70F`);
+`unit-tests/fixtures/lfmaster-research-effects.json` retains the source rates and caps.
+Caps after amplification and the shared 99% Astrophysics research-time pool are assumptions
+still awaiting verification against capped in-game values. Research effects are account-wide
+contributions from one source planet; building effects and cross-planet aggregation are excluded.
+
 Most take an optional `universe: {country, number}` - `{"country": "en", "number": 1}`
 for s1-en - and read its speeds and settings through the site's `serverdata` and
 `populatedSystems` services (`docs/universe-data.md`). Anything given by hand
 overrides what is read. The input schemas in `tools/*.js` are the reference: the
 server validates every call against the schema it publishes.
 
-Everything all fourteen publish in `tools/list` comes to just under 59 KB, held to a 59 KB budget
+Everything all fifteen publish in `tools/list` comes to just under 59 KB, held to a 59 KB budget
 by a test in `unit-tests/mcp-server.test.js` - every client loads it into its model's
 context, so keep new schemas lean: write a map from ships or buildings to a value with
 `keyedMap()` rather than one property per key, list an item's keys with their names in the

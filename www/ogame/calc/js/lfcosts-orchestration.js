@@ -11,6 +11,14 @@ const options = {
         allowNegative: false
     },
     prm: {
+        effectsOn: false,
+        raceLevel1: 0,
+        raceLevel2: 0,
+        raceLevel3: 0,
+        raceLevel4: 0,
+        ampMetropolis: 0,
+        ampHpt: 0,
+        ampCmp: 0,
         robotFactoryLevel: 0,
         naniteFactoryLevel: 0,
         universeSpeed: 1,
@@ -40,6 +48,11 @@ const options = {
                 case 'ionTechLevel':          return validateNumber(Number.parseFloat(value), 0, 50,  0);
                 case 'hyperTechLevel':        return validateNumber(Number.parseFloat(value), 0, 50,  0);
                 case 'playerClass':           return validateNumber(Number.parseFloat(value), 0, 2,   0);
+                case 'raceLevel1': case 'raceLevel2': case 'raceLevel3': case 'raceLevel4':
+                    return Math.trunc(validateNumber(Number.parseFloat(value), 0, 100, 0));
+                case 'ampMetropolis': case 'ampHpt': case 'ampCmp':
+                    return Math.trunc(validateNumber(Number.parseFloat(value), 0, 10000, 0));
+                case 'effectsOn': return value === 'true';
                 case 'fullNumbers':           return value === 'true';
                 case 'capIncrSC':             return validateNumber(Number.parseFloat(value), 0, Infinity, 0);
                 case 'capIncrLC':             return validateNumber(Number.parseFloat(value), 0, Infinity, 0);
@@ -71,6 +84,12 @@ const options = {
     },
 
     techData: {},
+    /** @type {Record<string, Record<string, [number, number|null]>>} */
+    lfEffects: {},
+    /** @type {Record<string, string>} */
+    effectsText: {},
+    /** @type {Record<string, string>} */
+    effectsCategories: {},
 
     /** @type {Record<string, string>} Captions of the report's columns and rows, filled in by the template. */
     reportText: {},
@@ -187,6 +206,7 @@ class LfCostsOrchestrator {
                 this.addResearchRow(Number(btn.dataset.tab));
             });
         });
+        addEvent('#lf-effects-toggle', 'change', () => this.handleParamChange());
         addEvent('#full-numbers', 'click', () => this.handleParamChange());
         addEvent('#reset', 'click', () => this.resetParams());
         addEvent('#tech-types-select', 'change', () => {
@@ -408,6 +428,7 @@ class LfCostsOrchestrator {
             }
         }
 
+        this.updateEffects();
         this.opts.save();
         attachTooltips(document, { refresh: true });
     }
@@ -425,6 +446,7 @@ class LfCostsOrchestrator {
 
         if (techID == 0) {
             this.renderer.renderTab3Empty(tbl);
+            this.updateEffects();
             attachTooltips(document, { refresh: true });
             return;
         }
@@ -461,6 +483,7 @@ class LfCostsOrchestrator {
         const { needSC, needLC } = this.calculator.calculateShipCount(totalRes, params);
         this.renderer.renderTab3Totals(tbl, totals, availRes, needSC, needLC);
 
+        this.updateEffects();
         this.opts.save();
         attachTooltips(document, { refresh: true });
     }
@@ -473,6 +496,7 @@ class LfCostsOrchestrator {
         const race = Number(selectEl('#race-selector').value);
         // Stored with the other settings: the page opens on the race picked last.
         this.opts.prm.race = race;
+        this._restoreEffectRaceLevel(race);
         this.renderer.renderHideNShow(race);
         this.updateTotals();
         this.updateTab3();
@@ -499,6 +523,9 @@ class LfCostsOrchestrator {
 
     resetParams() {
         const prm = this.opts.prm;
+        prm.effectsOn = false;
+        for (const key of ['raceLevel1', 'raceLevel2', 'raceLevel3', 'raceLevel4', 'ampMetropolis', 'ampHpt', 'ampCmp']) prm[key] = 0;
+        this._restoreEffectInputs();
         prm.robotFactoryLevel    = 0;
         prm.naniteFactoryLevel   = 0;
         // 1 is the lowest value the universe-speed dropdown offers; 0 would leave
@@ -606,6 +633,8 @@ class LfCostsOrchestrator {
         const percent = (max) => ({ min: 0, max, def: 0, allowFloat: true,  allowNegative: false });
 
         // Buildings and researches tabs
+        set('lf-race-level', level(100));
+        for (const id of ['metropolis-level', 'hpt-level', 'cmp-level']) set(id, level(10000));
         set('robot-factory-level',  level(100));
         set('nanite-factory-level', level(100));
         set('ion-tech-level',       level(50));
@@ -673,6 +702,7 @@ class LfCostsOrchestrator {
      */
     restoreFromState() {
         const prm = this.opts.prm;
+        this._restoreEffectInputs();
         setVal('#race-selector', Number(prm.race) || 1);
         setVal('#robot-factory-level', prm.robotFactoryLevel);
         setVal('#nanite-factory-level', prm.naniteFactoryLevel);
@@ -707,6 +737,27 @@ class LfCostsOrchestrator {
     recalc() {
         this.renderer.renderHideNShow(Number(getVal('#race-selector')));
         this.handleParamChange();
+    }
+
+    _restoreEffectRaceLevel(race) {
+        setVal('#lf-race-level', this.opts.prm[`raceLevel${race}`]);
+        inputEl('#lf-race-level').dataset.effectRace = String(race);
+    }
+
+    _restoreEffectInputs() {
+        setChecked('#lf-effects-toggle', this.opts.prm.effectsOn);
+        this._restoreEffectRaceLevel(Number(this.opts.prm.race));
+        setVal('#metropolis-level', this.opts.prm.ampMetropolis);
+        setVal('#hpt-level', this.opts.prm.ampHpt);
+        setVal('#cmp-level', this.opts.prm.ampCmp);
+    }
+
+    updateEffects() {
+        const params = this.collector.collectParams();
+        const amp = computeLfAmp(params.race, params[`raceLevel${params.race}`], {
+            metropolis: params.ampMetropolis, hpt: params.ampHpt, cmp: params.ampCmp,
+        });
+        this.renderer.renderEffects(params.effectsOn, amp, [0, 1, 2].map(tab => this.collector.collectEffectRows(tab)));
     }
 
     _clearAvailableResourceInputs() {
@@ -765,7 +816,7 @@ class LfCostsOrchestrator {
         for (let c = 0; c < numDataCells; c++) {
             rowHtml += `<td align="center">${c === timeOffset ? '00:00:00' : '0'}</td>`;
         }
-        rowHtml += '</tr>';
+        rowHtml += '<td class="lf-effect-cell text-center"></td></tr>';
 
         rows[rows.length - FOOTER_ROWS].insertAdjacentHTML('beforebegin', rowHtml);
         this._setLevelInputConstraints(document.getElementById(`table-${outerTab}-2`));

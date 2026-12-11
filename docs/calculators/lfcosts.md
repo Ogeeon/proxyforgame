@@ -23,10 +23,10 @@ Calculate the cost and build time of Lifeform buildings and research in OGame, i
 
 | File | Lines |
 |------|-------|
-| `www/ogame/calc/js/lfcosts-core.js` | 97 |
-| `www/ogame/calc/js/lfcosts-data-collector.js` | 289 |
-| `www/ogame/calc/js/lfcosts-renderer.js` | 331 |
-| `www/ogame/calc/js/lfcosts-orchestration.js` | 799 |
+| `www/ogame/calc/js/lfcosts-core.js` | 173 |
+| `www/ogame/calc/js/lfcosts-data-collector.js` | 316 |
+| `www/ogame/calc/js/lfcosts-renderer.js` | 416 |
+| `www/ogame/calc/js/lfcosts-orchestration.js` | 850 |
 | `www/ogame/calc/js/lfcosts-profile.js` | 221 |
 
 The page also loads these shared scripts:
@@ -47,6 +47,14 @@ The page also loads these shared scripts:
 
 The calculator keeps these settings in `options_lfcosts`:
 
+- `effectsOn`
+- `raceLevel1`
+- `raceLevel2`
+- `raceLevel3`
+- `raceLevel4`
+- `ampMetropolis`
+- `ampHpt`
+- `ampCmp`
 - `robotFactoryLevel`
 - `naniteFactoryLevel`
 - `universeSpeed`

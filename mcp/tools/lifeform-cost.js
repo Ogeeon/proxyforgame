@@ -29,7 +29,7 @@ const RACES = { humans: 1, rocktal: 2, mechas: 3, kaelesh: 4 };
 // Grouped by race, so the race is named once rather than with every item.
 const itemList = Object.entries(RACES).map(([race, n]) => `${race}: ` + [...IDS.entries()]
     .filter(([, id]) => Math.floor(id / 1000) === n)
-    .map(([key]) => `${key} (${NAMES[key] ?? key})`).join(', ')).join('; ');
+    .map(([key]) => key).join(', ')).join('; ');
 
 const inputSchema = {
     type: 'object',

@@ -1,0 +1,490 @@
+{
+  "1101": {
+    "discovery-speed": [
+      1.0,
+      null
+    ]
+  },
+  "1102": {
+    "allprod": [
+      0.06,
+      null
+    ]
+  },
+  "1103": {
+    "civ-speed": [
+      0.5,
+      null
+    ]
+  },
+  "1104": {
+    "rdc-espionage-cost": [
+      0.1,
+      50
+    ],
+    "rdc-espionage-time": [
+      0.2,
+      99
+    ]
+  },
+  "1105": {
+    "den": [
+      4.0,
+      null
+    ]
+  },
+  "1106": {
+    "research-time": [
+      0.1,
+      99
+    ]
+  },
+  "1107": {
+    "rdc-terraformer-cost": [
+      0.1,
+      50
+    ],
+    "rdc-terraformer-time": [
+      0.2,
+      99
+    ]
+  },
+  "1108": {
+    "allprod": [
+      0.06,
+      null
+    ]
+  },
+  "1109": {
+    "ship-lf": [
+      0.3,
+      null
+    ]
+  },
+  "1110": {
+    "ship-cruiser": [
+      0.3,
+      null
+    ]
+  },
+  "1111": {
+    "research-time": [
+      0.1,
+      99
+    ]
+  },
+  "1112": {
+    "rdc-terraformer-cost": [
+      0.1,
+      50
+    ],
+    "rdc-terraformer-time": [
+      0.2,
+      99
+    ]
+  },
+  "1113": {
+    "rdc-espionage-cost": [
+      0.1,
+      50
+    ],
+    "rdc-espionage-time": [
+      0.2,
+      99
+    ]
+  },
+  "1114": {
+    "ship-bomber": [
+      0.3,
+      null
+    ]
+  },
+  "1115": {
+    "ship-destroyer": [
+      0.3,
+      null
+    ]
+  },
+  "1116": {
+    "ship-bc": [
+      0.3,
+      null
+    ]
+  },
+  "1117": {
+    "research-time": [
+      0.2,
+      99
+    ]
+  },
+  "1118": {
+    "astro-time": [
+      0.3,
+      99
+    ]
+  },
+  "2101": {
+    "energy": [
+      0.25,
+      null
+    ]
+  },
+  "2102": {
+    "cry": [
+      0.08,
+      null
+    ]
+  },
+  "2103": {
+    "deu": [
+      0.08,
+      null
+    ]
+  },
+  "2104": {
+    "civ-cargo": [
+      0.4,
+      null
+    ]
+  },
+  "2105": {
+    "allprod": [
+      0.08,
+      null
+    ]
+  },
+  "2106": {
+    "energy": [
+      0.25,
+      null
+    ]
+  },
+  "2107": {
+    "met": [
+      0.08,
+      null
+    ]
+  },
+  "2108": {
+    "ship-hf": [
+      0.3,
+      null
+    ]
+  },
+  "2109": {
+    "rdc-plasma-cost": [
+      0.15,
+      50
+    ],
+    "rdc-plasma-time": [
+      0.3,
+      99
+    ]
+  },
+  "2110": {
+    "met": [
+      0.08,
+      null
+    ]
+  },
+  "2111": {
+    "cry": [
+      0.08,
+      null
+    ]
+  },
+  "2112": {
+    "deu": [
+      0.08,
+      null
+    ]
+  },
+  "2113": {
+    "crawler-energy": [
+      0.1,
+      50
+    ],
+    "crawler-eff": [
+      0.1,
+      null
+    ]
+  },
+  "2114": {
+    "rdc-silo-cost": [
+      0.1,
+      50
+    ],
+    "rdc-silo-time": [
+      0.2,
+      99
+    ]
+  },
+  "2115": {
+    "rdc-energy-cost": [
+      0.1,
+      50
+    ],
+    "rdc-energy-time": [
+      0.2,
+      99
+    ]
+  },
+  "2116": {
+    "def-stats": [
+      0.5,
+      null
+    ]
+  },
+  "2117": {
+    "rdc-armour-cost": [
+      0.2,
+      50
+    ],
+    "rdc-armour-time": [
+      0.2,
+      99
+    ]
+  },
+  "2118": {
+    "class-collector": [
+      0.2,
+      null
+    ]
+  },
+  "3101": {
+    "deu": [
+      0.08,
+      null
+    ]
+  },
+  "3102": {
+    "all-speed": [
+      0.2,
+      null
+    ]
+  },
+  "3103": {
+    "fuel": [
+      0.03,
+      30
+    ]
+  },
+  "3104": {
+    "rdc-depot-cost": [
+      0.1,
+      50
+    ],
+    "rdc-depot-time": [
+      0.2,
+      99
+    ]
+  },
+  "3105": {
+    "ship-lf": [
+      0.3,
+      null
+    ]
+  },
+  "3106": {
+    "allprod": [
+      0.06,
+      null
+    ]
+  },
+  "3107": {
+    "rdc-espionage-cost": [
+      0.1,
+      50
+    ],
+    "rdc-espionage-time": [
+      0.2,
+      99
+    ]
+  },
+  "3108": {
+    "ship-recycler": [
+      1.0,
+      null
+    ]
+  },
+  "3109": {
+    "ship-cruiser": [
+      0.3,
+      null
+    ]
+  },
+  "3110": {
+    "fuel-recall": [
+      0.15,
+      90
+    ]
+  },
+  "3111": {
+    "rdc-energy-cost": [
+      0.1,
+      50
+    ],
+    "rdc-energy-time": [
+      0.2,
+      99
+    ]
+  },
+  "3112": {
+    "ship-battleship": [
+      0.3,
+      null
+    ]
+  },
+  "3113": {
+    "allprod": [
+      0.06,
+      null
+    ]
+  },
+  "3114": {
+    "ship-bc": [
+      0.3,
+      null
+    ]
+  },
+  "3115": {
+    "ship-bomber": [
+      0.3,
+      null
+    ]
+  },
+  "3116": {
+    "ship-destroyer": [
+      0.3,
+      null
+    ]
+  },
+  "3117": {
+    "rdc-weapons-cost": [
+      0.2,
+      50
+    ],
+    "rdc-weapons-time": [
+      0.2,
+      99
+    ]
+  },
+  "3118": {
+    "class-general": [
+      0.2,
+      null
+    ]
+  },
+  "4101": {
+    "fuel": [
+      0.03,
+      30
+    ]
+  },
+  "4102": {
+    "deu": [
+      0.08,
+      null
+    ]
+  },
+  "4103": {
+    "expo-loss": [
+      0.05,
+      50
+    ]
+  },
+  "4104": {
+    "expo-fleet": [
+      0.2,
+      null
+    ]
+  },
+  "4105": {
+    "expo-res": [
+      0.2,
+      null
+    ]
+  },
+  "4106": {
+    "civ-cargo": [
+      0.4,
+      null
+    ]
+  },
+  "4107": {
+    "research-time": [
+      0.1,
+      99
+    ]
+  },
+  "4108": {
+    "phalanx": [
+      0.6,
+      null
+    ]
+  },
+  "4109": {
+    "ship-hf": [
+      0.3,
+      null
+    ]
+  },
+  "4110": {
+    "expo-speed": [
+      0.1,
+      null
+    ]
+  },
+  "4111": {
+    "expo-res": [
+      0.2,
+      null
+    ]
+  },
+  "4112": {
+    "allprod": [
+      0.06,
+      null
+    ]
+  },
+  "4113": {
+    "research-time": [
+      0.1,
+      99
+    ]
+  },
+  "4114": {
+    "ship-lc": [
+      1.0,
+      null
+    ]
+  },
+  "4115": {
+    "expo-dm": [
+      0.1,
+      null
+    ]
+  },
+  "4116": {
+    "ship-battleship": [
+      0.3,
+      null
+    ]
+  },
+  "4117": {
+    "rdc-shielding-cost": [
+      0.2,
+      50
+    ],
+    "rdc-shielding-time": [
+      0.2,
+      99
+    ]
+  },
+  "4118": {
+    "class-discoverer": [
+      0.2,
+      null
+    ]
+  }
+}

@@ -15,6 +15,13 @@ class LfDataCollector {
             playerClass = 1;
         }
         return {
+            effectsOn: inputEl('#lf-effects-toggle').checked,
+            ...Object.fromEntries([1, 2, 3, 4].map(race => [`raceLevel${race}`,
+                Number(inputEl('#lf-race-level').dataset.effectRace) === race
+                    ? getInputNumber(inputEl('#lf-race-level')) : options.prm[`raceLevel${race}`]])),
+            ampMetropolis: getInputNumber(inputEl('#metropolis-level')),
+            ampHpt: getInputNumber(inputEl('#hpt-level')),
+            ampCmp: getInputNumber(inputEl('#cmp-level')),
             robotFactoryLevel:    getInputNumber(document.getElementById('robot-factory-level')),
             naniteFactoryLevel:   getInputNumber(document.getElementById('nanite-factory-level')),
             universeSpeed:        selectEl('#universe-speed').value,
@@ -41,6 +48,22 @@ class LfDataCollector {
                 getInputNumber(document.getElementById('exchange-rates-d')) || 3,
             ],
         };
+    }
+
+    /** The same visible research-row adapter supplies effects and summary levels. */
+    collectEffectRows(outerTab) {
+        if (outerTab === 2) {
+            const { techID: id, levelFrom, levelTo } = this.collectTab3Request();
+            return options.lfEffects[id] ? [{ id, levelFrom, levelTo }] : [];
+        }
+        return Array.from(document.querySelectorAll(`#table-${outerTab}-2 tr[data-report-key]`))
+            .filter(row => /** @type {HTMLElement} */ (row).style.display !== 'none')
+            .map(row => {
+                const inputs = row.querySelectorAll('input');
+                const levelFrom = getInputNumber(inputs[0]);
+                return { id: Number(row.children[0].textContent), levelFrom,
+                    levelTo: outerTab === 0 ? levelFrom : getInputNumber(inputs[1]) };
+            });
     }
 
     collectResearchRace(outerTab) {
@@ -170,6 +193,10 @@ function lfReportParameters(out) {
     const researches = lfParamGroup('param-researches-tab');
     push(reportFieldById('ion-tech-level', researches));
     push(reportFieldById('hyper-tech-level', researches));
+
+    for (const id of ['lf-effects-toggle', 'lf-race-level', 'metropolis-level', 'hpt-level', 'cmp-level']) {
+        push(reportFieldById(id, researches));
+    }
 
     const common = lfParamGroup('param-common-tab');
     push(reportFieldById('universe-speed', common));
