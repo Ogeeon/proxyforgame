@@ -15,14 +15,13 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+## [2026-12-11] - site entry 81
+
 ### Added
 
-- LF costs: optional research effects with race and building amplification, category summaries across
-  all three tabs, and the `ogame_lifeform_effects` MCP tool. <!-- site -->
+- LF costs: optional research effects with race and building amplification, category summaries across all three tabs, and the `ogame_lifeform_effects` MCP tool. <!-- site -->
 
-- LF costs: the race levels behind the research amplifier are four permanent fields, one per life form
-  race, with the planet's race marked and a hint explaining that the amplifier comes from the race
-  chosen on the planet, not from the race of a technology. <!-- site -->
+- LF costs: the race levels behind the research amplifier are four permanent fields, one per life form race, with the planet's race marked and a hint explaining that the amplifier comes from the race chosen on the planet, not from the race of a technology. <!-- site -->
 
 - Build: `make mail-move` moves messages of the feedback mailbox between Gmail labels - the
   mutating counterpart of the read-only `make mail`, and the only tool that changes the mailbox.
@@ -36,7 +35,9 @@ release section; it is the source of truth for the other eleven translations.
 
 - Graviton, terraformer: the satellites offered are now the fewest whose energy, rounded down as the
   game rounds it, reaches the requirement; the old model could show a requirement met on a planet the
-  game still reads a unit short, and the graviton lab then could not be started after all. <!-- site -->
+  game still reads a unit short, and the graviton lab then could not be started after all.
+
+> **RU:** В калькуляторе стоимости ФЖ включается режим «Эффекты исследований»: добавьте исследования ФЖ в таблицы — и увидите бонус каждой технологии, суммарный эффект по категориям и что даст следующий уровень, с учётом усиления планеты. Уровни рас, дающие это усиление, задаются в четырёх отдельных полях; активная на планете раса помечена, а подсказка объясняет: усиление зависит от расы планеты, а не от расы технологии.
 
 ## [2026-11-29] - site entry 80
 
