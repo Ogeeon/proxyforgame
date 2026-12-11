@@ -20,6 +20,10 @@ release section; it is the source of truth for the other eleven translations.
 - LF costs: optional research effects with race and building amplification, category summaries across
   all three tabs, and the `ogame_lifeform_effects` MCP tool. <!-- site -->
 
+- LF costs: the race levels behind the research amplifier are four permanent fields, one per life form
+  race, with the planet's race marked and a hint explaining that the amplifier comes from the race
+  chosen on the planet, not from the race of a technology. <!-- site -->
+
 - Build: `make mail-move` moves messages of the feedback mailbox between Gmail labels - the
   mutating counterpart of the read-only `make mail`, and the only tool that changes the mailbox.
   Dry-run by default: it prints the exact plan (UIDs, dates, senders, subjects, source and

@@ -16,9 +16,10 @@ class LfDataCollector {
         }
         return {
             effectsOn: inputEl('#lf-effects-toggle').checked,
-            ...Object.fromEntries([1, 2, 3, 4].map(race => [`raceLevel${race}`,
-                Number(inputEl('#lf-race-level').dataset.effectRace) === race
-                    ? getInputNumber(inputEl('#lf-race-level')) : options.prm[`raceLevel${race}`]])),
+            // Four permanent fields, one per race — the amplifier applies only on the
+            // planet whose race is active (lfcosts.tpl #lf-effects-inputs).
+            ...Object.fromEntries([1, 2, 3, 4].map(race =>
+                [`raceLevel${race}`, getInputNumber(inputEl(`#lf-race-level-${race}`))])),
             ampMetropolis: getInputNumber(inputEl('#metropolis-level')),
             ampHpt: getInputNumber(inputEl('#hpt-level')),
             ampCmp: getInputNumber(inputEl('#cmp-level')),
@@ -194,7 +195,9 @@ function lfReportParameters(out) {
     push(reportFieldById('ion-tech-level', researches));
     push(reportFieldById('hyper-tech-level', researches));
 
-    for (const id of ['lf-effects-toggle', 'lf-race-level', 'metropolis-level', 'hpt-level', 'cmp-level']) {
+    for (const id of ['lf-effects-toggle',
+        'lf-race-level-1', 'lf-race-level-2', 'lf-race-level-3', 'lf-race-level-4',
+        'metropolis-level', 'hpt-level', 'cmp-level']) {
         push(reportFieldById(id, researches));
     }
 

@@ -561,8 +561,8 @@ test.describe('Life form research effects', () => {
         await page.locator('#param-lifeforms-tab').click();
         await page.locator('#race-selector').selectOption('2');
         await enableEffects(page);
-        await page.locator('#lf-race-level').fill('50');
-        await page.locator('#lf-race-level').blur();
+        await page.locator('#lf-race-level-2').fill('50');
+        await page.locator('#lf-race-level-2').blur();
         const first = await addResearch(page, 0, 2101);
         await first.locator('input').fill('10');
         const second = await addResearch(page, 0, 2106);
@@ -580,32 +580,55 @@ test.describe('Life form research effects', () => {
 
     test('race levels, amplifier wrappers, persistence and reset', async ({ page }) => {
         await enableEffects(page);
-        await page.locator('#lf-race-level').fill('20');
+        // The four per-race fields are always there when the toggle is on.
+        await expect(page.locator('#lf-effects-inputs [data-level-race]')).toHaveCount(4);
+        for (let r = 1; r <= 4; r++) {
+            await expect(page.locator(`#lf-race-level-${r}`)).toBeVisible();
+        }
+        await expect(page.locator('#lf-amp-inline-hint')).toBeVisible();
+        // Humans are the planet race: their field carries the badge, the others are muted.
+        await expect(page.locator('[data-level-race="1"] .lf-race-level-badge')).toBeVisible();
+        await expect(page.locator('[data-level-race="1"]')).toHaveClass(/lf-race-level-active/);
+        await expect(page.locator('[data-level-race="2"]')).toHaveClass(/lf-race-level-inactive/);
+        await page.locator('#lf-race-level-1').fill('20');
         await page.locator('#metropolis-level').fill('10');
         await page.locator('#param-lifeforms-tab').click();
         await page.locator('#race-selector').selectOption('3');
         await page.locator('#param-researches-tab').click();
-        await expect(page.locator('#lf-race-level')).toHaveValue('0');
+        // A race switch no longer swaps any value — only the marking moves.
+        for (const [id, value] of [['#lf-race-level-1', '20'], ['#lf-race-level-2', '0'],
+            ['#lf-race-level-3', '0'], ['#lf-race-level-4', '0']]) {
+            await expect(page.locator(id)).toHaveValue(value);
+        }
+        await expect(page.locator('[data-level-race="3"] .lf-race-level-badge')).toBeVisible();
+        await expect(page.locator('[data-level-race="1"] .lf-race-level-badge')).toBeHidden();
+        await expect(page.locator('[data-level-race="1"]')).toHaveClass(/lf-race-level-inactive/);
+        await expect(page.locator('[data-level-race="3"]')).toHaveClass(/lf-race-level-active/);
         await expect(page.locator('#metropolis-level')).toBeHidden();
         await expect(page.locator('#hpt-level')).toBeVisible();
         await expect(page.locator('#cmp-level')).toBeVisible();
-        await page.locator('#lf-race-level').fill('50');
+        // Muted fields stay editable — players pre-set the levels of the other races.
+        await page.locator('#lf-race-level-2').fill('10');
+        await expect(page.locator('#lf-race-level-2')).toHaveValue('10');
+        await page.locator('#lf-race-level-3').fill('50');
         await page.locator('#hpt-level').fill('10');
         await page.locator('#cmp-level').fill('10');
         await expect(page.locator('#lf-amp-total')).toContainText('×1.12');
+        // The amplifier belongs to the planet's race, and the line names it.
+        await expect(page.locator('#lf-amp-total')).toContainText('(Mechas)');
         await page.reload();
         await page.locator('#param-researches-tab').click();
         await expect(page.locator('#lf-effects-toggle')).toBeChecked();
-        await expect(page.locator('#lf-race-level')).toHaveValue('50');
+        for (const [id, value] of [['#lf-race-level-1', '20'], ['#lf-race-level-2', '10'],
+            ['#lf-race-level-3', '50'], ['#lf-race-level-4', '0']]) {
+            await expect(page.locator(id)).toHaveValue(value);
+        }
         await expect(page.locator('#cmp-level')).toHaveValue('10');
-        await page.locator('#param-lifeforms-tab').click();
-        await page.locator('#race-selector').selectOption('1');
-        await page.locator('#param-researches-tab').click();
-        await expect(page.locator('#lf-race-level')).toHaveValue('20');
-        await expect(page.locator('#metropolis-level')).toHaveValue('10');
         await page.locator('#reset').click();
         await expect(page.locator('#lf-effects-toggle')).not.toBeChecked();
-        await expect(page.locator('#lf-race-level')).toHaveValue('0');
+        for (let r = 1; r <= 4; r++) {
+            await expect(page.locator(`#lf-race-level-${r}`)).toHaveValue('0');
+        }
     });
 
     test('dual effects include zero, range summaries and third-tab research/building switching', async ({ page }) => {

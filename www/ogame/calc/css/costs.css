@@ -523,3 +523,22 @@ html:not([data-lf-effects="on"]) .lf-effects-only {
 .lf-effect-capped {
     font-weight: bold;
 }
+
+/* Four permanent race-level fields: the field of the planet's race carries the badge,
+   the other three are muted — but muted by opacity only, they stay editable so a
+   player can pre-set the levels of the other races (never `disabled`). */
+.lf-race-level-inactive {
+    opacity: 0.55;
+}
+
+/* Badge on the active race's field; its text is pre-rendered by lfcosts.tpl,
+   JS only moves the visibility. */
+.lf-race-level-badge {
+    font-size: 0.72rem;
+    line-height: 1;
+    white-space: nowrap;
+    padding: 0.2em 0.5em;
+    border-radius: var(--bs-border-radius-pill);
+    background-color: var(--bs-primary-bg-subtle);
+    color: var(--bs-primary-text-emphasis);
+}

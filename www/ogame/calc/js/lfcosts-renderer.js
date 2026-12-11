@@ -175,6 +175,7 @@ class LfRenderer {
         }
         const ampGroup = document.getElementById('lf-amp-group');
         if (ampGroup) /** @type {HTMLElement} */ (ampGroup).hidden = !hasAmplifier;
+        this.renderRaceLevelMarking(race);
 
         const raceWrappers = {
             1: ['research-centre-level-wrap'],
@@ -190,6 +191,25 @@ class LfRenderer {
             const el = document.getElementById(id);
             if (el) el.style.display = visible.has(id) ? 'flex' : 'none';
         });
+    }
+
+    /**
+     * Mark which race-level field belongs to the planet's active race: the badge on it,
+     * the other three muted. The muting is CSS opacity only — the fields of the other
+     * races stay editable, players pre-set their levels.
+     * @param {number} race
+     */
+    renderRaceLevelMarking(race) {
+        for (let r = 1; r <= 4; r++) {
+            const wrapper = $(`#lf-effects-inputs [data-level-race="${r}"]`);
+            if (!wrapper) continue;
+            const active = r === race;
+            wrapper.classList.toggle('lf-race-level-active', active);
+            wrapper.classList.toggle('lf-race-level-inactive', !active);
+            // The badge is pre-rendered by the template; only its visibility moves here.
+            const badge = wrapper.querySelector('.lf-race-level-badge');
+            if (badge instanceof HTMLElement) badge.hidden = !active;
+        }
     }
 
     // -------------------------------------------------------------------------
@@ -305,7 +325,10 @@ class LfRenderer {
     /** Uncapped per-row contributions; category caps are applied only in summaries. */
     renderEffects(on, amp, tabRows) {
         document.documentElement.dataset.lfEffects = on ? 'on' : 'off';
-        setHtml('#lf-amp-total', `${this.opts.effectsText['amp-total']}: ×${numToLocal(Math.round((1 + amp) * 10000) / 10000)}`);
+        // The amplifier belongs to the planet's race, so its name rides along.
+        const raceName = selectEl('#race-selector').selectedOptions[0]?.text ?? '';
+        setHtml('#lf-amp-total', `${this.opts.effectsText['amp-total']}: ×${numToLocal(Math.round((1 + amp) * 10000) / 10000)}`
+            + (raceName === '' ? '' : ` (${raceName})`));
         [0, 1, 2].forEach(tab => {
             const tbl = document.getElementById(tab === 2 ? 'commons-table' : `table-${tab}-2`);
             if (!(tbl instanceof HTMLTableElement)) return;

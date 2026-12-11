@@ -41,3 +41,6 @@ unparseable = "unparseable"
 # the spelling mistakes it fixed.
 exibition = "exibition"
 enchanced = "enchanced"
+# German "alle" in the verbatim DE-board moderator quote in
+# docs/plans/lfcosts-race-levels-hint.md (user-approved 2026-12-10).
+alle = "alle"

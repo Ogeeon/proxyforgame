@@ -24,9 +24,9 @@ Calculate the cost and build time of Lifeform buildings and research in OGame, i
 | File | Lines |
 |------|-------|
 | `www/ogame/calc/js/lfcosts-core.js` | 173 |
-| `www/ogame/calc/js/lfcosts-data-collector.js` | 316 |
-| `www/ogame/calc/js/lfcosts-renderer.js` | 416 |
-| `www/ogame/calc/js/lfcosts-orchestration.js` | 850 |
+| `www/ogame/calc/js/lfcosts-data-collector.js` | 319 |
+| `www/ogame/calc/js/lfcosts-renderer.js` | 457 |
+| `www/ogame/calc/js/lfcosts-orchestration.js` | 846 |
 | `www/ogame/calc/js/lfcosts-profile.js` | 221 |
 
 The page also loads these shared scripts:

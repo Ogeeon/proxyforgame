@@ -496,7 +496,6 @@ class LfCostsOrchestrator {
         const race = Number(selectEl('#race-selector').value);
         // Stored with the other settings: the page opens on the race picked last.
         this.opts.prm.race = race;
-        this._restoreEffectRaceLevel(race);
         this.renderer.renderHideNShow(race);
         this.updateTotals();
         this.updateTab3();
@@ -633,7 +632,7 @@ class LfCostsOrchestrator {
         const percent = (max) => ({ min: 0, max, def: 0, allowFloat: true,  allowNegative: false });
 
         // Buildings and researches tabs
-        set('lf-race-level', level(100));
+        for (const race of [1, 2, 3, 4]) set(`lf-race-level-${race}`, level(100));
         for (const id of ['metropolis-level', 'hpt-level', 'cmp-level']) set(id, level(10000));
         set('robot-factory-level',  level(100));
         set('nanite-factory-level', level(100));
@@ -739,14 +738,11 @@ class LfCostsOrchestrator {
         this.handleParamChange();
     }
 
-    _restoreEffectRaceLevel(race) {
-        setVal('#lf-race-level', this.opts.prm[`raceLevel${race}`]);
-        inputEl('#lf-race-level').dataset.effectRace = String(race);
-    }
-
     _restoreEffectInputs() {
         setChecked('#lf-effects-toggle', this.opts.prm.effectsOn);
-        this._restoreEffectRaceLevel(Number(this.opts.prm.race));
+        // Four permanent fields; a race switch never rewrites them (the badge and the
+        // muting are applied by the renderer in renderHideNShow).
+        for (const race of [1, 2, 3, 4]) setVal(`#lf-race-level-${race}`, this.opts.prm[`raceLevel${race}`]);
         setVal('#metropolis-level', this.opts.prm.ampMetropolis);
         setVal('#hpt-level', this.opts.prm.ampHpt);
         setVal('#cmp-level', this.opts.prm.ampCmp);

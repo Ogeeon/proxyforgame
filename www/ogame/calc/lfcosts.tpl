@@ -248,9 +248,20 @@
             <label class="form-check-label" for="lf-effects-toggle"><?= $l['lf-effects-toggle'] ?></label>
           </div>
           <div id="lf-effects-inputs" class="lf-effects-only">
-            <div class="d-flex align-items-center gap-2 my-1">
-              <label for="lf-race-level" title="<?= htmlspecialchars($l['lf-effects-race-level-hint'], ENT_QUOTES) ?>"><?= $l['lf-effects-race-level'] ?></label>
-              <input id="lf-race-level" type="text" class="form-control form-control-sm level-input" value="0">
+            <div class="d-flex align-items-center gap-1 my-1">
+              <span class="fw-semibold"><?= $l['lf-effects-race-level'] ?></span>
+              <i class="bi bi-question-circle" data-bs-toggle="tooltip" title="<?= htmlspecialchars($l['lf-effects-amp-hint'], ENT_QUOTES) ?>"></i>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-1">
+              <?php for ($r = 1; $r <= 4; $r++): ?>
+              <!-- data-level-race, not data-race: renderHideNShow() hides #lf-effects-inputs
+                   div[data-race] of the other races; these four fields are always visible. -->
+              <div class="d-flex align-items-center gap-1" data-level-race="<?= $r ?>">
+                <label for="lf-race-level-<?= $r ?>" title="<?= htmlspecialchars($l['lf-effects-race-level-hint'], ENT_QUOTES) ?>"><?= $l['race-'.$r] ?></label>
+                <input id="lf-race-level-<?= $r ?>" type="text" class="form-control form-control-sm level-input" value="0">
+                <span class="lf-race-level-badge" hidden><?= $l['lf-effects-active-race'] ?></span>
+              </div>
+              <?php endfor; ?>
             </div>
             <div id="lf-amp-group" hidden>
               <div><?= $l['lf-effects-amp-group'] ?></div>
@@ -270,6 +281,7 @@
               </div>
             </div>
             <div id="lf-amp-total" aria-live="polite"></div>
+            <div id="lf-amp-inline-hint"><small class="text-body-secondary"><?= $l['lf-effects-amp-inline'] ?></small></div>
           </div>
         </div>
         <!-- Lifeforms tab: race, megalith, mrc, cargo capacity increase -->
