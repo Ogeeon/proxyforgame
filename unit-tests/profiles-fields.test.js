@@ -15,7 +15,8 @@ const f = load(
     [
         'pfPrmField', 'pfInForm', 'pfConvNumField', 'pfCollectorClassField', 'pfRatesField',
         'pfClassField', 'pfTraderField', 'pfOfficerFields', 'pfFieldInput', 'pfDisplayValue',
-        'pfOptionText', 'PF_ENERGY_ACCOUNT_FIELDS', 'PF_ENERGY_PLANET_FIELDS',
+        'pfOptionText', 'pfPercentText', 'PF_GLOBAL_FIELDS',
+        'PF_ENERGY_ACCOUNT_FIELDS', 'PF_ENERGY_PLANET_FIELDS',
         'PROFILE_CLASS', 'PROFILE_ALLIANCE_CLASS', 'PROFILE_OFFICERS', 'DEFAULT_RATES',
     ],
 );
@@ -275,5 +276,30 @@ describe('pfOptionText', () => {
         expect(f.pfOptionText(select)(2)).toBe('Two');
         expect(f.pfOptionText(select)(3)).toBe('3');
         expect(f.pfOptionText(null)(true)).toBe('✓');
+    });
+});
+
+describe('pfPercentText', () => {
+    it('shows a number with a percent sign, a missing value as a dash', () => {
+        expect(f.pfPercentText(20)).toBe('20%');
+        expect(f.pfPercentText(0)).toBe('0%');
+        expect(f.pfPercentText(null)).toBe('—');
+        expect(f.pfPercentText(undefined)).toBe('—');
+    });
+});
+
+describe('PF_GLOBAL_FIELDS', () => {
+    it('names the reported expedition booster key', () => {
+        expect(f.PF_GLOBAL_FIELDS.map((x) => x.key)).toContain('item.expeditionResources');
+    });
+
+    it('is well-formed: a unique key, a label name and a display per entry', () => {
+        const keys = f.PF_GLOBAL_FIELDS.map((x) => x.key);
+        f.PF_GLOBAL_FIELDS.forEach((x) => {
+            expect(x.key).toBeTruthy();
+            expect(x.text).toBeTruthy();
+            expect(typeof x.display).toBe('function');
+        });
+        expect(new Set(keys).size).toBe(keys.length);
     });
 });

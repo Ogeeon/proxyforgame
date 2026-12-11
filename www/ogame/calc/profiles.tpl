@@ -69,6 +69,7 @@ $pfUniversePicker = function ($prefix) use ($l) {
     'universe' => $l['universe'],
     'inGame' => $l['pf-in-game'],
     'resetValue' => $l['pf-reset-value'],
+    'resourcesDiscoveryBooster' => $l['resources-discovery-booster'],
     'edit' => $l['pf-edit'],
     'delete' => $l['universe-delete'],
     'noUniverse' => $l['pf-no-universe'],

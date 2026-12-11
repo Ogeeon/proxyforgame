@@ -183,6 +183,12 @@ class ProfilesUi {
   }
 
   init() {
+    // Keys another calculator owns, named once for every page; a binder that
+    // shows such a field re-describes it with the page's own words later.
+    PF_GLOBAL_FIELDS.forEach((f) => {
+      const label = this.text[f.text];
+      if (label) this.describeField(f.key, label, f.display);
+    });
     this.renderSelect();
     this.bindSelect();
     this.bindImport();
@@ -276,7 +282,9 @@ class ProfilesUi {
   /**
    * Name a value key and say how to show its values, for the "in game" mark
    * and the reset dialog. The calculator that shows the key describes it; a
-   * key nobody described appears in the dialog under its own name.
+   * key nobody described appears in the dialog under its own name. Keys that
+   * travel between calculators are pre-described from PF_GLOBAL_FIELDS in
+   * init(), so a page that does not show the field still names it.
    *
    * @param {string} key
    * @param {string} label

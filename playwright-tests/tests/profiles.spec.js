@@ -2791,6 +2791,38 @@ test('the reset dialog names an expeditions cargo bonus in the page\'s words', a
     await expect(label).not.toHaveText('');
 });
 
+test('the reset dialog names the expedition booster on another page', async ({ page }) => {
+    // The plain fixture has no booster buff: add the 20% item and import it,
+    // as 'expeditions takes the account from the profile' does.
+    await page.goto('/expeditions');
+    const withItem = JSON.parse(EXPORT);
+    Object.values(withItem.planets)[0].buffs.push({
+        rarity: 'common', itemUuid: '03ece11ef535f5ef49b203ff50a0466fda5a76e2', name: 'Expedition Resource Booster (20%) Bronze',
+        buffStart: 1, buffEnd: null, effectStart: 1, effectEnd: null,
+    });
+    await importExport(page, JSON.stringify(withItem));
+    await expect(page.locator('#resource-discovery-booster')).toHaveValue('20');
+
+    await page.locator('#resource-discovery-booster').selectOption('35');
+    await expect(page.locator('#pf-overrides')).toHaveText('1');
+
+    await page.goto('/flight');
+    await expect(page.locator('#pf-overrides')).toHaveText('1');
+    await page.locator('#pf-overrides').click();
+    const cells = page.locator('#pf-reset-rows tr').nth(0).locator('td');
+    // Named, not keyed; the values shown as the expeditions select shows them.
+    await expect(cells.nth(2)).not.toHaveText('item.expeditionResources');
+    await expect(cells.nth(2)).not.toHaveText('');
+    await expect(cells.nth(3)).toHaveText('20%');
+    await expect(cells.nth(4)).toHaveText('35%');
+
+    // Restoring works from the page that never showed the field.
+    await page.locator('#pf-reset-go').click();
+    await expect(page.locator('#pf-overrides')).toBeHidden();
+    const profile = await activeProfile(page);
+    expect(profile.account.values['item.expeditionResources']).toEqual({ game: 20 });
+});
+
 test('the cargo bonuses reader makes overrides of what it reads', async ({ page }) => {
     await openWithProfile(page, '/expeditions');
 

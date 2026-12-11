@@ -21,6 +21,10 @@ release section; it is the source of truth for the other eleven translations.
   longer charges a second of build time - it builds nothing, yet its time cell showed the
   one-second minimum of a real build, and the subtotals added those phantom seconds up.
 
+- Profiles: the restore-game-values dialog now names the expedition resource booster with its
+  full name and shows its values as percentages on every page - on other calculators the row
+  was titled with the raw key `item.expeditionResources` and two bare numbers.
+
 ## [2026-12-11] - site entry 81
 
 ### Added

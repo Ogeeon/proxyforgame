@@ -313,3 +313,33 @@ function pfOptionText(select) {
     return option ? option.text : pfDisplayValue(value);
   };
 }
+
+/**
+ * How a percentage field reads where its calculator does not show it: the reset
+ * dialog on another page has no select to read the option text from.
+ *
+ * @param {*} value
+ * @returns {string}
+ */
+function pfPercentText(value) {
+  return value === null || value === undefined ? pfDisplayValue(value) : pfNum(value) + '%';
+}
+
+/**
+ * @typedef {Object} PfGlobalField
+ * @property {string} key A profile value key that travels between calculators.
+ * @property {string} text Its label's name in pfgProfileText.
+ * @property {(value: *) => string} display
+ */
+
+/**
+ * The page-independent descriptions ProfilesUi seeds before any binder runs:
+ * keys the game import writes that one calculator owns but every page's reset
+ * dialog lists. The binder of the page that shows the field re-describes it
+ * with the page's own words afterwards, so those win where they exist.
+ *
+ * @type {PfGlobalField[]}
+ */
+const PF_GLOBAL_FIELDS = [
+  { key: 'item.expeditionResources', text: 'resourcesDiscoveryBooster', display: pfPercentText },
+];
