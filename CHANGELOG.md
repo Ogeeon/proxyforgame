@@ -25,6 +25,12 @@ release section; it is the source of truth for the other eleven translations.
   full name and shows its values as percentages on every page - on other calculators the row
   was titled with the raw key `item.expeditionResources` and two bare numbers.
 
+- Expeditions: a shared universe link no longer answers a server error - the page's universe
+  data was fetched through a cache host that no longer exists, so naming any live universe
+  (`?u=1&d=ru`) crashed the request. The speed and the top player's score now come from the
+  game's own API with a local cache; when Gameforge cannot be reached the page simply opens
+  with its manual inputs, as it always did for a dead universe. <!-- site -->
+
 ## [2026-12-11] - site entry 81
 
 ### Added

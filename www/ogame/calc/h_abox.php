@@ -12,7 +12,3 @@ function killInjection ($str)
         $str = str_replace ('"', "", $str);
         return $str;
     }
-    function urExists($url) {
-       $headers = get_headers($url);
-       return stripos($headers[0],"200 OK") ? true : false;
-    }

@@ -45,6 +45,9 @@ $darkMatterDiscoveryBonus = expeditionsApiParam('dd');
 $jsonFleet = (isset($_GET['f']) && expeditionsIsJson($_GET['f'])) ? json_decode($_GET['f'], true) : false;
 
 // When a universe is named, its speed and top score come from the server data.
+// The 90 is the cache TTL in MINUTES: getServerData() re-asks Gameforge only
+// when the local serverData.xml copy is older than that, and falls back to the
+// manual inputs (false) when the universe is dead or unreachable.
 $arrServerData = ($strUni && $strDomain) ? getServerData($strUni, $strDomain, 90) : [];
 
 // The "strongest player" tiers, one per option of its select: the top score a

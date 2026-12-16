@@ -1503,25 +1503,7 @@ count = 16
 [[issues]]
 file = "www/ogame/calc/h_abox.php"
 code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `get_headers`: expected `string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_abox.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `stripos`: expected `string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_abox.php"
-code = "mixed-argument"
 message = "Invalid argument type for argument #3 of `preg_replace`: expected `array<('K.preg_replace() extends array-key), string>|string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_abox.php"
-code = "possibly-false-array-access"
-message = "Cannot perform array access on possibly `false` value."
 count = 1
 
 [[issues]]
@@ -1532,80 +1514,14 @@ count = 1
 
 [[issues]]
 file = "www/ogame/calc/h_functions.php"
-code = "false-array-access"
-message = "Cannot perform array access on `false`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "invalid-callable"
-message = "Expression of type `mixed` cannot be called as a function or method."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "invalid-method-access"
-message = "Attempting to call method `asXML()` on a non-object type (`false`)."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
 code = "invalid-type-cast"
 message = "Casting `mixed` to `float`."
 count = 1
 
 [[issues]]
 file = "www/ogame/calc/h_functions.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `file_exists`: expected `string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `file_get_contents`: expected `string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `filemtime`: expected `string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #1 of `fopen`: expected `string`, but found `mixed`."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "mixed-operand"
-message = "Invalid middle operand: type `mixed` cannot be reliably used in string concatenation."
-count = 4
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "mixed-operand"
-message = "Right operand in `<` comparison has `mixed` type."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "possibly-false-argument"
-message = "Argument #1 of function `simplexml_load_string` is possibly `false`, but parameter type `string` does not accept it."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
 code = "possibly-false-operand"
 message = "Right operand in arithmetic operation might be `false` (type `false|int<1750595956, max>`)."
-count = 1
-
-[[issues]]
-file = "www/ogame/calc/h_functions.php"
-code = "possibly-invalid-argument"
-message = "Possible argument type mismatch for argument #2 of `fwrite`: expected `string`, but possibly received `bool|string`."
 count = 1
 
 [[issues]]

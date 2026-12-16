@@ -460,3 +460,27 @@ test.describe('Expeditions Calculator - tooltip activation on a touch screen', (
         await expect(tooltipBubble(page)).toContainText("row 'Collector'");
     });
 });
+
+// ---------------------------------------------------------------------------
+// URL-driven server data: the shared `?u=&d=` links the page itself documents
+// fetch the universe's serverData.xml (getServerData in h_functions.php).
+// Only the status is asserted: whether Gameforge answers this universe right
+// now is the upstream's business, the page's job is to never 5xx on it.
+// ---------------------------------------------------------------------------
+
+test.describe('Expeditions Calculator - URL-driven server data', () => {
+    // A universe that lives, one that is dead (Gameforge answers 302 to the
+    // lobby), and a domain that is no country code at all - rejected before
+    // any request leaves, so a crafted `d` never points the fetch elsewhere.
+    for (const [label, url] of [
+        ['a live universe', '/ru/expeditions?u=1&d=ru'],
+        ['a dead universe', '/ru/expeditions?u=2&d=ru'],
+        ['a bogus domain', '/ru/expeditions?u=1&d=evil.com'],
+    ]) {
+        test(`${label} still serves the form with 200`, async ({ page }) => {
+            const response = await page.goto(url);
+            expect(response.status()).toBe(200);
+            await expect(page.locator('#highTop')).toBeVisible();
+        });
+    }
+});
