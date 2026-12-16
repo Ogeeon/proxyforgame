@@ -8,10 +8,11 @@
 require_once __DIR__ . '/universes.inc.php';
 require_once __DIR__ . '/../../asset-version.inc.php';
 require_once __DIR__ . '/../../hosts.inc.php';
+require_once __DIR__ . '/../../seo.inc.php';
 // A share link points at the main domain on the public site: profiles live in
 // the localStorage of one origin, and .net is only an alias of .com. Empty
 // elsewhere (local, CI), where the page's own origin is used.
-$pfShareOrigin = isPublicHost() ? 'https://proxyforgame.com' : '';
+$pfShareOrigin = isPublicHost() ? pfgCanonicalOrigin() : '';
 $pfCountries = loadUniverseCountries($lang);
 $pfUniverses = loadUniverses($pfCountries);
 $pfCountryList = array_map(fn($row) => array($row['lang'], $row['name']), $pfCountries ?: array());

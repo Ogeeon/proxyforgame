@@ -6,6 +6,15 @@
 Options -Indexes
 RewriteEngine On
 
+# One canonical host: every public alias answers on proxyforgame.com. Scoped to
+# the known hosts so dev/test hosts (pfg.wmp, localhost) keep serving directly.
+# /mcp on the aliases is the known gap: the MCP server is a ProxyPass prefix
+# (deploy/apache-mcp.conf) and mod_proxy runs before this file, so that path is
+# never normalized here - the only advertised address is the canonical one.
+RewriteCond %{HTTP_HOST} ^(www\.)?proxyforgame\.(com|net)$ [NC]
+RewriteCond %{HTTP_HOST} !^proxyforgame\.com$ [NC]
+RewriteRule ^(.*)$ https://proxyforgame.com/$1 [R=301,L]
+
 #RewriteBase /
 RewriteCond %{REQUEST_URI} !^/js$
 RewriteCond %{REQUEST_URI} ^/\w\w$

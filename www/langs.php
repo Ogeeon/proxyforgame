@@ -12,7 +12,14 @@ function firstNonEmpty($s1, $s2) {
 }
 
 $availLangs = '@^(en|us|ru|de|pl|es|fr|it|nl|sk|tr|pt|bs)$@';
-$availLangsList = array('en' => 'English (GB)', 'us' => 'English (US)', 'ru' => 'Русский', 'de' => 'Deutsch', 'pl' => 'Polski', 'es' => 'Español', 'fr' => 'Français', 'it' => 'Italiano', 'nl' => 'Nederlands', 'sk' => 'Slovenčina', 'tr' => 'Türkçe', 'pt' => 'Português', 'bs' => 'Bosnian');
+
+// The site's locales in menu order: URL prefix => display name. A constant so
+// functions - the hreflang cluster of renderSeoHead(), www/sitemap.php - read
+// the one list without touching global state; $availLangsList stays the
+// handle the templates already use.
+const PFG_AVAIL_LANGS = array('en' => 'English (GB)', 'us' => 'English (US)', 'ru' => 'Русский', 'de' => 'Deutsch', 'pl' => 'Polski', 'es' => 'Español', 'fr' => 'Français', 'it' => 'Italiano', 'nl' => 'Nederlands', 'sk' => 'Slovenčina', 'tr' => 'Türkçe', 'pt' => 'Português', 'bs' => 'Bosnian');
+
+$availLangsList = PFG_AVAIL_LANGS;
 
 // 1. get language from request url
 $uri = isset($_SERVER['ORIG_REQUEST_URI']) ? $_SERVER['ORIG_REQUEST_URI'] : $_SERVER['REQUEST_URI'];
@@ -47,14 +54,11 @@ function getLang(): string {
 }
 
 // BCP 47 tag for the <html lang> attribute. The URL prefix codes 'en' and 'us'
-// are not valid language tags, so map them to the proper variant subtags.
+// are not valid language tags, so map them to the proper variant subtags - the
+// one list lives in pfgLangAttrs() (www/seo.inc.php), shared with the hreflang
+// alternates so the two can never disagree.
+require_once __DIR__ . '/seo.inc.php';
 function getLangAttr() {
   global $lang;
-  if ($lang === 'us') {
-    return 'en-US';
-  }
-  if ($lang === 'en') {
-    return 'en-GB';
-  }
-  return $lang;
+  return pfgLangAttrs()[$lang] ?? $lang;
 }

@@ -13,16 +13,21 @@
 # which is the point - a watchdog holding root on the machine it watches is a
 # worse problem than the one it solves.
 #
-# One host serves the site under every name in SITE_NAMES, and each name is
-# asked in turn with full certificate verification - a name whose DNS or
-# certificate went wrong fails on its own. The certificates renew themselves,
-# so one that gets close to expiry means renewal broke, and that fails the run
-# while there is still time to fix it.
+# One host serves the site: proxyforgame.com is canonical and every other
+# name in SITE_NAMES 301s to it (www/.htaccess), so an alias is verified
+# through its redirect - the content behind it is the canonical host's, which
+# the run checks there. Full certificate verification and the expiry watch
+# still run per name: a certificate that stopped renewing on an alias would
+# silently kill its redirect. The certificates renew themselves, so one that
+# gets close to expiry means renewal broke, and that fails the run while there
+# is still time to fix it.
 #
 set -uo pipefail
 
-# Keep in step with PFG_PUBLIC_HOSTS in www/hosts.inc.php.
+# Keep in step with PFG_PUBLIC_HOSTS in www/hosts.inc.php. The canonical name
+# is the target of the .htaccess host normalization - aliases answer 301.
 SITE_NAMES=(proxyforgame.net proxyforgame.com)
+CANONICAL_NAME="proxyforgame.com"
 
 REPO="${GITHUB_REPOSITORY:-Ogeeon/proxyforgame}"
 CI_WORKFLOW="playwright.yml"   # file name, not display name - the workflow is called "CI"
@@ -179,6 +184,35 @@ if [[ -n "$TARGET" ]]; then
 else
   echo "Target commit: unknown - the deployed commit will be reported, not checked"
 fi
+
+# ---------------------------------------------------------------------------
+# An alias of the canonical host: check_redirect <label> <alias-base>
+# <canonical-base>. Each site path must answer 301 to the same path on the
+# canonical origin - not a 200 (that would mean the normalization stopped
+# applying and the alias serves a content duplicate again). What is served
+# behind the redirect is exactly what the canonical name is checked for, so
+# the content walk does not run twice.
+# ---------------------------------------------------------------------------
+check_redirect() {
+  local label="$1" alias_base="$2" canonical="$3"
+
+  printf '\n%s (redirects to %s)\n' "$label" "$canonical"
+
+  local result code location
+  for path in "/" "/ru/"; do
+    result=$(curl -s --max-time 20 -o /dev/null -w '%{http_code} %{redirect_url}' \
+      "$alias_base$path" || true)
+    code=${result%% *}
+    location=${result#* }
+    if [[ "$code" != 301 ]]; then
+      fail "$path answered $code - expected a 301 to $canonical$path"
+    elif [[ "$location" != "$canonical$path" ]]; then
+      fail "$path 301s to $location - expected $canonical$path"
+    else
+      ok "$path 301 -> $location"
+    fi
+  done
+}
 
 # ---------------------------------------------------------------------------
 # The site under one name.
@@ -389,7 +423,11 @@ if [[ "$#" -gt 0 ]]; then
 fi
 
 for name in "${SITE_NAMES[@]}"; do
-  check_host "$name" "https://$name"
+  if [[ "$name" = "$CANONICAL_NAME" ]]; then
+    check_host "$name" "https://$name"
+  else
+    check_redirect "$name" "https://$name" "https://$CANONICAL_NAME"
+  fi
   check_cert "$name" "$name"
 done
 

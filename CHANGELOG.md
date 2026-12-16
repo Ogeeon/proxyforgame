@@ -15,6 +15,15 @@ release section; it is the source of truth for the other eleven translations.
 
 ## [Unreleased]
 
+### Added
+
+- SEO: the site answers on one address now - `www.proxyforgame.com` and both `proxyforgame.net`
+  names redirect to `https://proxyforgame.com`, and every page tells search engines its single
+  canonical address plus all thirteen language versions, so shared links with parameters
+  (`?u=1&d=ru` and friends) no longer read as separate copies of the page. Cookies and saved
+  profiles live per address: settings kept under `.net` or `www.` do not carry over, and the
+  cookie notice appears there once again. <!-- site -->
+
 ### Fixed
 
 - LF costs: a row of the "all items - multiple levels" tab whose "from" equals its "to" no

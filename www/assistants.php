@@ -15,7 +15,8 @@ $l = Intl::getTranslations($lang, 'assistants');
 $menu = Intl::getTranslations($lang, 'sidebar')['ogameMenuItems'];
 
 // Always the canonical host, whichever of the two domains served the page:
-// clients connect to one address.
-$mcpUrl = 'https://proxyforgame.com/mcp';
+// clients connect to one address (pfgCanonicalOrigin() in seo.inc.php).
+require_once __DIR__ . '/seo.inc.php';
+$mcpUrl = pfgCanonicalOrigin() . '/mcp';
 
 require_once 'assistants.tpl';

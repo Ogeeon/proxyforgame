@@ -4,6 +4,9 @@
     <meta http-equiv="Content-Type" content="text/html;charset=utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Privacy Policy</title>
+    <!-- English-only, prefix-less, no PHP logic: one canonical link to itself,
+         no hreflang cluster (the other pages carry theirs, via seo.inc.php). -->
+    <link rel="canonical" href="https://proxyforgame.com/policy.php">
     <!-- The long Yandex URLs have no space to break at; on a narrow screen
          they would widen the page past it. -->
     <style>a { overflow-wrap: anywhere; }</style>
@@ -16,17 +19,17 @@
 <p>Effective date: July 24, 2019<br>Last updated: November 9, 2026</p>
 
 
-<p>ProxyForGame ("us", "we", or "our") operates the https://proxyforgame.net website (hereinafter referred to as the "Service").</p>
+<p>ProxyForGame ("us", "we", or "our") operates the https://proxyforgame.com website (hereinafter referred to as the "Service").</p>
 
 <p>This page informs you of our policies regarding the collection, use and disclosure of personal data when you use our Service and the choices you have associated with that data.</p>
 
-<p>We use your data to provide and improve the Service. By using the Service, you agree to the collection and use of information in accordance with this policy. Unless otherwise defined in this Privacy Policy, the terms used in this Privacy Policy have the same meanings as in our Terms and Conditions, accessible from https://proxyforgame.net</p>
+<p>We use your data to provide and improve the Service. By using the Service, you agree to the collection and use of information in accordance with this policy. Unless otherwise defined in this Privacy Policy, the terms used in this Privacy Policy have the same meanings as in our Terms and Conditions, accessible from https://proxyforgame.com</p>
 
 <h2>Definitions</h2>
 <ul>
 <li>
 <p><strong>Service</strong></p>
-<p>Service is the https://proxyforgame.net website operated by ProxyForGame</p>
+<p>Service is the https://proxyforgame.com website operated by ProxyForGame</p>
 </li>
 <li>
 <p><strong>Personal Data</strong></p>
