@@ -97,3 +97,40 @@ test.describe('canonical URLs and hreflang', () => {
         expect(alternates).toEqual([]);
     });
 });
+
+// ---------------------------------------------------------------------------
+// The sitemap (www/sitemap.php, wired by www/.htaccess and dev-router.php) and
+// its advertisement in robots.txt. Added with the sitemap itself.
+// ---------------------------------------------------------------------------
+
+test.describe('sitemap and robots', () => {
+    test('/sitemap.xml lists every locale of every listed page, on one origin', async ({ request }) => {
+        const response = await request.get('/sitemap.xml');
+        expect(response.status()).toBe(200);
+        expect(response.headers()['content-type']).toContain('application/xml');
+        const xml = await response.text();
+        const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+        // 13 locales x (home + 11 listed calculators + mcp) + policy.php.
+        expect(locs).toHaveLength(170);
+        expect(locs.every((u) => u.startsWith(`${CANONICAL_ORIGIN}/`))).toBe(true);
+        expect(locs).toContain(`${CANONICAL_ORIGIN}/policy.php`);
+        for (const code of LANGS) {
+            expect(locs).toContain(`${CANONICAL_ORIGIN}/${code}/`);
+            expect(locs).toContain(`${CANONICAL_ORIGIN}/${code}/expeditions`);
+            expect(locs).toContain(`${CANONICAL_ORIGIN}/${code}/mcp`);
+        }
+        // D4: no lastmod - there is no honest per-page timestamp. And the
+        // sitemap is the canonical host only: no aliases, no query strings.
+        expect(xml).not.toContain('<lastmod>');
+        expect(locs.some((u) => u.includes('?'))).toBe(false);
+        expect(locs.some((u) => u.includes('proxyforgame.net') || u.includes('www.'))).toBe(false);
+    });
+
+    test('robots.txt keeps the site open and points at the sitemap', async ({ request }) => {
+        const response = await request.get('/robots.txt');
+        expect(response.status()).toBe(200);
+        const text = await response.text();
+        expect(text).toContain('Disallow:');
+        expect(text).toContain(`Sitemap: ${CANONICAL_ORIGIN}/sitemap.xml`);
+    });
+});

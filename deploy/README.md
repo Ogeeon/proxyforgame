@@ -105,6 +105,7 @@ The receiver's own settings (the secret, the `pfg-sync` path, the log) are in
 | releases | `/var/www/pfg-releases/<sha>` — one worktree per deployed commit |
 | current | `/var/www/pfg-current` → the live release; the crontab's jobs and the MCP server go through it |
 | shared `.env` | `/var/www/pfg-shared/.env` — the one file git cannot recreate; every release links to it |
+| shared cache | `/var/www/pfg-shared/cache` — the local cache of the expeditions page's `serverData.xml` fetches (`www/ogame/calc/h_functions.php`), `www-data`, survives the release flips; until it exists the page silently falls back to the system temp dir |
 | document root | `/var/www/proxyforgame-docroot` → the current release's own `www` |
 | PHP | 8.5 (`/usr/bin/php`), the distribution's — and the pin, see [`.php-version`](../.php-version) and [ADR-0003](../docs/adr/0003-single-host-php-8-5.md) |
 | database | MariaDB 11.8, local |
@@ -115,6 +116,19 @@ The receiver's own settings (the secret, the `pfg-sync` path, the log) are in
 | shell from the dev box | `bash scripts/pfg-ssh.sh '<cmd>'` |
 | Node | the distribution's `nodejs`, 20 or newer — only for the MCP server |
 | MCP server | `pfg-mcp.service` on `127.0.0.1:8787`, public as `https://<name>/mcp` |
+
+**One canonical host.** `https://proxyforgame.com` answers for the site: the
+other public names — `proxyforgame.net`, `www.proxyforgame.com`,
+`www.proxyforgame.net` — 301 to it, the normalization rule at the very top of
+`www/.htaccess`. Their DNS zones and TLS certificates therefore must stay
+alive, they only serve the redirect; `deploy/watchdog.sh` checks the `.net`
+certificate and the redirect itself on every run. Two accepted consequences:
+cookies and localStorage are host-only, so a visitor who used `.net` or a
+`www.` address loses the saved calculator options and profiles and sees the
+cookie notice again; and `/mcp` on the aliases is not redirected, because
+mod_proxy's `ProxyPass` prefix (deploy/apache-mcp.conf) runs before per-directory
+`.htaccess` — the only advertised MCP address is the canonical one, and a
+vhost-level `Redirect` would close the gap on the host if it ever matters.
 
 Apache 2.4 with `mpm_event` and PHP-FPM (`proxy_fcgi`, the stock
 `php8.5-fpm` pool sized to `pm.max_children = 10` for the 1-CPU / 1 GB box),
@@ -286,6 +300,35 @@ gone. Since the short addresses, the calculator paths depend on `.htaccess` too:
 their redirect lands on a URL only the rewrite rules can serve. The `ajax.php` call is there because a
 static page cannot show that `.env` survived or that MySQL is answering.
 
+### The host steps around the canonical host and the sitemap
+
+None of these ships with a push; they belong to the release whose `.htaccess`
+began 301-ing the aliases (2026-12, `docs/plans/seo-indexing-fixes.md`).
+
+- **Pre-flight `$SMOKE_BASE`.** It lives in `/etc/pfg-sync.conf`, outside the
+  repository: `grep SMOKE_BASE /etc/pfg-sync.conf` before deploying the
+  redirect. If it names `proxyforgame.net` or a `www.` host, every smoke URL
+  now answers through the 301, `smoke()` reports "redirected off the host",
+  and a perfectly healthy deploy flips itself back. Point it at
+  `https://proxyforgame.com` first.
+- **Create the cache dir:** `mkdir -p /var/www/pfg-shared/cache`, owned by
+  `www-data` (also in the rebuild runbook, step 2). The expeditions page falls
+  back to the system temp dir until it exists, and a cache lost to a reboot
+  costs one refetch, so this is comfort, not urgency.
+- **Verify the aliases after the deploy** (they are Apache rules the dev router
+  and CI never see): `curl -I https://www.proxyforgame.com/ru/costs` and
+  `curl -I https://proxyforgame.net/ru/` against the host must answer `301` to
+  the same path on `https://proxyforgame.com`.
+- **Grow the smoke list as a follow-up, then reinstall `pfg-sync`.** Once the
+  sitemap release is the deployed baseline, add `/sitemap.xml` (200, stays on
+  the base) and `/ru/expeditions?u=1&d=ru` (the URL-driven server-data path)
+  to `smoke()` in a separate `chore(deploy)` commit and update the list above.
+  Not together with the pages themselves: on a release that predates them
+  those paths 404/500, and the flip-back re-smoke would turn an automatic
+  rollback into a hard "flip back is also unhealthy" failure. `pfg-sync` is
+  installed in `/usr/local/bin` and does not self-update — copy the new one
+  over by hand when that commit lands.
+
 ## Between deploys
 
 A deploy-time smoke test only ever runs at deploy time. Between two deploys
@@ -389,7 +432,7 @@ migrations. The one file that cannot be recreated from git is the shared
    chgrp www-data /var/www && chmod 775 /var/www
    git init --bare /var/www/pfg-objects.git
    git -C /var/www/pfg-objects.git remote add origin https://github.com/Ogeeon/proxyforgame.git
-   mkdir -p /var/www/pfg-releases /var/www/pfg-shared
+   mkdir -p /var/www/pfg-releases /var/www/pfg-shared/cache
    sudo -u www-data git -C /var/www/pfg-objects.git fetch origin main
    ```
 
@@ -436,7 +479,9 @@ migrations. The one file that cannot be recreated from git is the shared
    and `webhook.php` into the webhooks root; write `/etc/pfg-sync.conf`
    (`REPO_DIR`, `RELEASES_DIR`, `CURRENT_LINK`, `DOCROOT_LINK`, `SHARED_ENV`,
    `KEEP_RELEASES`
-   and the smoke keys, as the script's header documents), `/etc/pfg-cron.conf`
+   and the smoke keys, as the script's header documents — `SMOKE_BASE` is the
+   canonical `https://proxyforgame.com`, since an alias answers the pages with
+   a 301 and `smoke()` fails a redirect off its own base), `/etc/pfg-cron.conf`
    (`STAMP_DIR=/var/lib/pfg/job-stamps`, readable by
    `www-data`) and `/etc/pfg-webhook.conf` (the secret is in the GitHub webhook
    settings — set a new one there if it is lost).
@@ -469,7 +514,9 @@ flipped back writes nothing: the previous release is still on disk, and the
 server already holds its code in memory. A failed write is logged as a warning,
 never fails the deploy.
 
-**The watchdog checks it.** It sends `initialize` to `/mcp` under each name. The
+**The watchdog checks it.** It sends `initialize` to `/mcp` under the canonical
+name (aliases answer a plain 301 to it and are verified through the redirect,
+so the POST runs once). The
 answer's `serverInfo.version` ends in the commit the server loaded
 (`1.0.0+3f2c1ab09d4e`), and a commit that differs from the one health reports
 means the restart never happened. A 404 — Apache not proxying the path — only
@@ -512,8 +559,8 @@ systemctl restart pfg-mcp
 ```
 
 Then check it from outside with `bash deploy/watchdog.sh` (an `ok   MCP …` line
-under each name), and set `PFG_MCP_REQUIRED=1` under the repository's Actions
-variables.
+under the canonical name), and set `PFG_MCP_REQUIRED=1` under the repository's
+Actions variables.
 
 The units and `apache-mcp.conf` are installed copies, like `webhook.php`: a
 change to them in the repository reaches the host only when it is reinstalled

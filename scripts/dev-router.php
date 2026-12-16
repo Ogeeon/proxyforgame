@@ -17,6 +17,16 @@ if (preg_match('@^/(\w\w)$@', $requestPath, $m) && $requestPath !== '/js') {
     return true;
 }
 
+// The sitemap rewrite of www/.htaccess, so local e2e asks the real URL.
+if ($requestPath === '/sitemap.xml') {
+    $sitemap = realpath(__DIR__ . '/../www/sitemap.php');
+    if ($sitemap !== false) {
+        chdir(dirname($sitemap));
+        require $sitemap;
+        return true;
+    }
+}
+
 $path = $requestPath;
 if (preg_match('@^/\w\w(/.*)$@', $path, $m) && !str_starts_with($path, '/js/')) {
     $path = $m[1];
