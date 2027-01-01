@@ -94,7 +94,7 @@ jobs:
       # together - do not pin a version here.
       # -------------------------------------------------------------
       - name: Install PHP
-        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version-file: '.php-version'
           extensions: mbstring, intl, mysqli
@@ -175,7 +175,7 @@ jobs:
       # re-fetching from the registry. A dependency bump changes a lockfile hash
       # and busts the cache on its own.
       - name: Set up Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -208,7 +208,7 @@ jobs:
       # The standalone checkers `make check` runs, at the versions mise.toml pins -
       # the same file developers install from, so CI cannot run a different linter.
       - name: Set up mise
-        uses: jdx/mise-action@924e7c586e33d7d4bae9c14e26c5d22e2beb6e78 # v5.3.0
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28 # v5.7.0
 
       # A slow apt or npm mirror can stall this step for most of the job's
       # 45 minutes; failing it early makes a rerun the obvious next move.
